@@ -1,0 +1,14 @@
+@use "@angular/material" as mat;
+
+@include mat.elevation-classes();
+@include mat.app-background();
+
+$bodymetrica-theme: mat.define-theme(
+    (color: (theme-type: light, primary: mat.$azure-palette))
+);
+
+
+:root{
+    @include mat.all-component-themes($bodymetrica-theme);
+    --mat-dialog-container-min-width: 0;
+}

@@ -24,6 +24,6 @@ public static class WebAppConfiguration
 
         app.MapControllers();
 
-        app.Migrate();
+       // app.Migrate();
     }
 }

@@ -114,12 +114,12 @@ public static class BuilderConfiguration
         var connectionString = builder.Configuration.GetConnectionString("BodyMetrica");
         builder.Services.AddSqlServer<BodyMetricaDbContext>(connectionString);
         
-        builder.Services.AddFluentMigratorCore()
-            .ConfigureRunner(rb => rb
-                .AddSqlServer()
-                .WithGlobalConnectionString(connectionString)
-                .ScanIn(typeof(Initialize).Assembly).For.Migrations()
-            );
+        // builder.Services.AddFluentMigratorCore()
+        //     .ConfigureRunner(rb => rb
+        //         .AddSqlServer()
+        //         .WithGlobalConnectionString(connectionString)
+        //         .ScanIn(typeof(Initialize).Assembly).For.Migrations()
+        //     );
     }
 
     public static IApplicationBuilder Migrate(this IApplicationBuilder app)

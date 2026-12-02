@@ -1,6 +1,6 @@
 export const config = {
     "domain": "auth.bodymetrica.com",
-    "clientId": "a5Yu05ZjTUZBdEbWPy5toQ9u7NsELxWI",
+    "clientId": "4oonODzDRgP1CVf8RXSuwRmz0b2J16HI",
     "authorizationParams": {
         "audience": "https://api.bodymetrica.com"
     },

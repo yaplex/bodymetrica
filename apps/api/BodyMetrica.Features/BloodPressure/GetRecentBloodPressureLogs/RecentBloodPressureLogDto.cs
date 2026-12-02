@@ -2,7 +2,7 @@
 
 public class RecentBloodPressureLogDto
 {
-    public int Id { get; set; }
+    public string Id { get; set; } = string.Empty;
     public int Systolic { get; set; }
     public int Diastolic { get; set; }
     public int Pulse { get; set; }

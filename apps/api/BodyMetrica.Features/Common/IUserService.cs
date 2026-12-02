@@ -1,5 +1,4 @@
 ﻿using BodyMetrica.Features.Persistence;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace BodyMetrica.Features.Common;
@@ -7,9 +6,10 @@ namespace BodyMetrica.Features.Common;
 public interface IUserService
 {
     Task<BodyMetricaUserRecord> GetLoggedInUser();
+    Task UpdateUser(BodyMetricaUserRecord user);
 }
 
-public class UserService(IAuth0 auth0, IMemoryCache cache, BodyMetricaDbContext dbContext) : IUserService
+public class UserService(IAuth0 auth0, IMemoryCache cache, IUserRepository users) : IUserService
 {
     public async Task<BodyMetricaUserRecord> GetLoggedInUser()
     {
@@ -18,17 +18,21 @@ public class UserService(IAuth0 auth0, IMemoryCache cache, BodyMetricaDbContext 
 
         if (user == null)
         {
-            // this is first time user logs in or created account, need to create a record on db.
+            // this is first time user logs in or created account, need to create a record in storage.
             var auth0Info = await auth0.GetUser();
             var newUser = CreateDefaultBodyMetricaUser(auth0Info);
 
-            dbContext.ApplicationUsers.Add(newUser);
-            await dbContext.SaveChangesAsync();
-
-            return newUser;
+            user = await users.AddOrGetAsync(newUser);
+            AddToCache(user);
         }
 
         return user;
+    }
+
+    public async Task UpdateUser(BodyMetricaUserRecord user)
+    {
+        await users.UpdateAsync(user);
+        AddToCache(user);
     }
 
     private async Task<BodyMetricaUserRecord?> FindByExternalId(string externalUserId)
@@ -37,19 +41,21 @@ public class UserService(IAuth0 auth0, IMemoryCache cache, BodyMetricaDbContext 
         if (null != cachedRecord)
             return cachedRecord;
 
-        var user = await dbContext.ApplicationUsers.FirstOrDefaultAsync(x => x.ExternalId == externalUserId);
+        var user = await users.FindByExternalIdAsync(externalUserId);
         if (null != user)
-        {
-            cache.Set(externalUserId, user, new MemoryCacheEntryOptions
-            {
-                SlidingExpiration = TimeSpan.FromMinutes(1), // minimum cache time
-                AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5) // maximum cache time
-            });
-        }
+            AddToCache(user);
 
         return user;
     }
 
+    private void AddToCache(BodyMetricaUserRecord user)
+    {
+        cache.Set(user.ExternalId, user, new MemoryCacheEntryOptions
+        {
+            SlidingExpiration = TimeSpan.FromMinutes(1), // minimum cache time
+            AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5) // maximum cache time
+        });
+    }
 
     private static BodyMetricaUserRecord CreateDefaultBodyMetricaUser(Auth0UserInformation auth0Info)
     {

@@ -8,7 +8,7 @@ namespace BodyMetrica.Features.Weight.AddNewWeightLog;
 
 public class AddNewWeightLogRequestHandler(
     IUserService userService,
-    BodyMetricaDbContext dbContext,
+    ILogRepository<WeightLogRecord> weightLogs,
     ILogger logger) : IRequestHandler<AddNewWeightLogRequest, Result>
 {
     public async Task<Result> Handle(AddNewWeightLogRequest request, CancellationToken cancellationToken)
@@ -19,15 +19,14 @@ public class AddNewWeightLogRequestHandler(
         {
             var weightLogRecord = new WeightLogRecord
             {
-                OwnerId = user.Id,
+                OwnerId = user.ExternalId,
                 Weight = request.Weight,
                 RecordDate = request.RecordDate
             };
 
             if (weightLogRecord.IsValid())
             {
-                await dbContext.WeightLogs.AddAsync(weightLogRecord, CancellationToken.None);
-                await dbContext.SaveChangesAsync(CancellationToken.None);
+                await weightLogs.AddAsync(weightLogRecord, CancellationToken.None);
             }
             else
             {

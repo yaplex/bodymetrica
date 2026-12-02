@@ -2,7 +2,7 @@
 
 public interface IRecord
 {
-    int Id { get; }
-    int OwnerId { get; }
+    string Id { get; }
+    string OwnerId { get; }
     bool IsValid();
 }

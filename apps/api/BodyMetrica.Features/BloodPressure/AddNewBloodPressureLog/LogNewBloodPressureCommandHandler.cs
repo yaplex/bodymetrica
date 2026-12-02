@@ -6,7 +6,10 @@ using Serilog;
 
 namespace BodyMetrica.Features.BloodPressure.AddNewBloodPressureLog;
 
-public class LogNewBloodPressureCommandHandler(BodyMetricaDbContext db, IUserService user, ILogger log)
+public class LogNewBloodPressureCommandHandler(
+    ILogRepository<BloodPressureLogRecord> bloodPressureLogs,
+    IUserService user,
+    ILogger log)
     : IRequestHandler<LogNewBloodPressureCommand, Result>
 {
     public async Task<Result> Handle(LogNewBloodPressureCommand request, CancellationToken cancellationToken)
@@ -16,7 +19,7 @@ public class LogNewBloodPressureCommandHandler(BodyMetricaDbContext db, IUserSer
         {
             var record = new BloodPressureLogRecord
             {
-                OwnerId = loggedInUser.Id,
+                OwnerId = loggedInUser.ExternalId,
                 Systolic = request.Systolic,
                 Diastolic = request.Diastolic,
                 Pulse = request.Pulse,
@@ -25,8 +28,7 @@ public class LogNewBloodPressureCommandHandler(BodyMetricaDbContext db, IUserSer
             };
             if (record.IsValid())
             {
-                await db.BloodPressureLogs.AddAsync(record, CancellationToken.None);
-                await db.SaveChangesAsync(CancellationToken.None);
+                await bloodPressureLogs.AddAsync(record, CancellationToken.None);
             }
             else
             {

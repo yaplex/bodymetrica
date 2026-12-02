@@ -1,5 +1,5 @@
 export class WeightLog{
-    id: number = 0;
+    id: string = '';
     weight: number = 0;
     recordDate: Date = new Date();
 }

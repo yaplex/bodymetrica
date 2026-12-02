@@ -1,6 +1,8 @@
 ﻿using System.Reflection;
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
+using Azure.Data.Tables;
+using Azure.Identity;
 using BodyMetrica.Api.Controllers;
 using BodyMetrica.Features.BloodPressure.AddNewBloodPressureLog;
 using BodyMetrica.Features.Persistence;
@@ -28,7 +30,6 @@ public static class BuilderConfiguration
         var assembliesToScan = new List<Assembly>
         {
             typeof(WeightLogController).Assembly,
-            typeof(BodyMetricaDbContext).Assembly,
             typeof(LogNewBloodPressureCommandValidator).Assembly,
             typeof(IRecord).Assembly
         };
@@ -111,15 +112,30 @@ public static class BuilderConfiguration
 
     private static void DatabaseDependencies(WebApplicationBuilder builder)
     {
-        var connectionString = builder.Configuration.GetConnectionString("BodyMetrica");
-        builder.Services.AddSqlServer<BodyMetricaDbContext>(connectionString);
-        
-        // builder.Services.AddFluentMigratorCore()
-        //     .ConfigureRunner(rb => rb
-        //         .AddSqlServer()
-        //         .WithGlobalConnectionString(connectionString)
-        //         .ScanIn(typeof(Initialize).Assembly).For.Migrations()
-        //     );
+        var options = builder.Configuration.GetSection(TableStorageOptions.SectionName).Get<TableStorageOptions>()
+                      ?? new TableStorageOptions();
+        var connectionString = builder.Configuration.GetConnectionString("BodyMetricaStorage");
+
+        TableServiceClient serviceClient;
+        if (!string.IsNullOrWhiteSpace(connectionString))
+            serviceClient = new TableServiceClient(connectionString);
+        else if (!string.IsNullOrWhiteSpace(options.ServiceUri))
+            serviceClient = new TableServiceClient(new Uri(options.ServiceUri), new DefaultAzureCredential());
+        else
+            throw new InvalidOperationException(
+                "Azure Table Storage is not configured. Set 'ConnectionStrings:BodyMetricaStorage' " +
+                $"or '{TableStorageOptions.SectionName}:ServiceUri'.");
+
+        builder.Services.AddMemoryCache();
+        builder.Services.AddSingleton(serviceClient);
+        builder.Services.AddSingleton<IUserRepository>(
+            new TableUserRepository(serviceClient.GetTableClient(options.UsersTable)));
+        builder.Services.AddSingleton<ILogRepository<WeightLogRecord>>(
+            new TableLogRepository<WeightLogRecord>(
+                serviceClient.GetTableClient(options.WeightLogsTable), x => x.RecordDate));
+        builder.Services.AddSingleton<ILogRepository<BloodPressureLogRecord>>(
+            new TableLogRepository<BloodPressureLogRecord>(
+                serviceClient.GetTableClient(options.BloodPressureLogsTable), x => x.RecordDate));
     }
 
     public static IApplicationBuilder Migrate(this IApplicationBuilder app)

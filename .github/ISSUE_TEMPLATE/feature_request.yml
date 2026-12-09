@@ -1,0 +1,18 @@
+name: "✨ Feature Request"
+description: Propose a new feature or enhancement
+labels: [enhancement]
+assignees:
+  - yaplex
+title: "feat(<scope>): "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Title format: `<type>(<scope>): <short summary>` — e.g. `feat(weight): export logs to CSV`. Replace `<scope>` with a lowercase word (`api`, `ui`, `infra`, ...).
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: A short description of the feature.
+    validations:
+      required: true

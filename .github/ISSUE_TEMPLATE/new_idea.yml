@@ -1,0 +1,18 @@
+name: "💡 New Idea"
+description: Capture an idea
+labels: [idea]
+assignees:
+  - yaplex
+title: "feat(<scope>): "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Title format: `<type>(<scope>): <short summary>`. Replace `<scope>` with a lowercase word (`api`, `ui`, `infra`, ...). The `idea` label marks it as not yet refined.
+  - type: textarea
+    id: idea
+    attributes:
+      label: Capture the Idea (Initiative/Concept)
+      description: Write it down loosely — no format needed yet.
+    validations:
+      required: true

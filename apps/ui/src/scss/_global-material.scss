@@ -11,4 +11,6 @@ $bodymetrica-theme: mat.define-theme(
 :root{
     @include mat.all-component-themes($bodymetrica-theme);
     --mat-dialog-container-min-width: 0;
+    // Round floating action buttons (M3 defaults to a rounded square); extended FABs keep their shape.
+    @include mat.fab-overrides((container-shape: 50%));
 }

@@ -5,6 +5,7 @@ export const config = {
         "audience": "https://api.bodymetrica.com"
     },
     "apiUri": "https://localhost:7055",
-    "errorPath": "/error"
+    "errorPath": "/error",
+    "appVersion": "dev"
 };
 

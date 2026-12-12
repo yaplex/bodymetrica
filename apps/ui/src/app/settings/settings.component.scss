@@ -1,3 +1,16 @@
+// Fill the viewport above the fixed-bottom navbar so the version can sit at the very bottom.
+:host {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - 64px); // 64px ≈ fixed-bottom navbar height
+}
+
+.app-version {
+    margin-top: auto;
+    padding: 8px 16px;
+    font-size: 0.75rem;
+}
+
 section {
     display: table;
 }

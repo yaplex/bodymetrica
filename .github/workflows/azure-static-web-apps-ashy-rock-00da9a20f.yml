@@ -1,3 +1,6 @@
+# Do NOT rename this file: the Static Web App deploys with GitHub OIDC auth and identifies
+# itself by this Azure-generated workflow filename (azure-static-web-apps-<adjective>-<noun>-<hex>.yml).
+
 name: UI - Build and deploy BodyMetrica UI to Azure Static Web Apps
 
 on:
@@ -5,7 +8,7 @@ on:
     branches: [main]
     paths:
       - 'apps/ui/**'
-      - '.github/workflows/ui-deploy-swa.yml'
+      - '.github/workflows/azure-static-web-apps-ashy-rock-00da9a20f.yml'
   workflow_dispatch:
 
 concurrency:

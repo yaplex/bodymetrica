@@ -33,8 +33,9 @@ dotnet test --filter "FullyQualifiedName~MethodName"  # single test
 npm install
 npm start                 # dev server on http://bodymetrica.localhost:4220/
 npm run build             # development configuration (the angular.json default)
-npm run build:prod        # production configuration (environment.prod.ts) — what CI deploys
-npm test
+npm run build:prod        # production configuration (environment.prod.ts) — what CI builds and deploys
+npm test                  # Karma, watch mode
+npm run test:ci           # single headless run, as in CI
 ```
 
 ## Architecture
@@ -72,7 +73,8 @@ Table Storage is configured with `ConnectionStrings:BodyMetricaStorage` (local d
 
 - **UI:** `.github/workflows/azure-static-web-apps-ashy-rock-00da9a20f.yml` — **keep this exact filename** (SWA's GitHub OIDC deploy auth identifies the app by it; a rename fails with "Could not determine the Static Web App"). On push to `main` touching `apps/ui/**`, runs `npm run build:prod` via the SWA deploy action and uploads `dist/bodymetrica-angular-ui/browser` to Azure Static Web Apps (`app-bodymetrica-com`, custom domain `app.bodymetrica.com`). No PR preview environments.
 - **API:** `.github/workflows/api-docker-build-push2acr.yml` — on push to `main` touching `apps/api/**`, builds the Docker image, pushes it to ACR, and deploys it to Container App `bodymetrica-api`.
-- `.github/workflows/ci.yml` builds and tests the API only; there is no UI build on PRs.
+- `.github/workflows/ci.yml` runs on pull requests only (not on push to `main`): the `api` job builds and tests the API, and the `ui` job runs `npm ci`, `npm run build:prod` and `npm run test:ci`.
+- `apps/ui/public/staticwebapp.config.json` sets the SWA `navigationFallback` to `/index.html`, so Angular routes such as `/weight` don't 404 on refresh. Keep it when touching `public/`.
 - Azure resources live in resource group `rg-bodymetrica`.
 
 ## Issue Title Format

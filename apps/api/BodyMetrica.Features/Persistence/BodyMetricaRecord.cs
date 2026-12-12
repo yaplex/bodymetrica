@@ -19,8 +19,13 @@ public abstract class BodyMetricaRecord : IRecord, ITableEntity
     [IgnoreDataMember]
     public string Id => RowKey;
 
-    /// <summary>External (Auth0) id of the user who owns the record.</summary>
-    public string OwnerId { get; set; } = string.Empty;
+    /// <summary>External (Auth0) id of the user who owns the record; stored as the PartitionKey.</summary>
+    [IgnoreDataMember]
+    public string OwnerId
+    {
+        get => PartitionKey;
+        set => PartitionKey = value;
+    }
 
     public bool IsValid()
     {

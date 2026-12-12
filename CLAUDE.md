@@ -70,7 +70,7 @@ Table Storage is configured with `ConnectionStrings:BodyMetricaStorage` (local d
 
 ### Deployment
 
-- **UI:** `.github/workflows/ui-deploy-swa.yml` — on push to `main` touching `apps/ui/**`, runs `npm run build:prod` via the SWA deploy action and uploads `dist/bodymetrica-angular-ui/browser` to Azure Static Web Apps (`app-bodymetrica-com`, custom domain `app.bodymetrica.com`). No PR preview environments.
+- **UI:** `.github/workflows/azure-static-web-apps-ashy-rock-00da9a20f.yml` — **keep this exact filename** (SWA's GitHub OIDC deploy auth identifies the app by it; a rename fails with "Could not determine the Static Web App"). On push to `main` touching `apps/ui/**`, runs `npm run build:prod` via the SWA deploy action and uploads `dist/bodymetrica-angular-ui/browser` to Azure Static Web Apps (`app-bodymetrica-com`, custom domain `app.bodymetrica.com`). No PR preview environments.
 - **API:** `.github/workflows/api-docker-build-push2acr.yml` — on push to `main` touching `apps/api/**`, builds the Docker image, pushes it to ACR, and deploys it to Container App `bodymetrica-api`.
 - `.github/workflows/ci.yml` builds and tests the API only; there is no UI build on PRs.
 - Azure resources live in resource group `rg-bodymetrica`.

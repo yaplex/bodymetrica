@@ -16,7 +16,6 @@ public class TableLogRepository<T>(TableClient table, Func<T, DateTimeOffset> re
 {
     public async Task AddAsync(T record, CancellationToken cancellationToken = default)
     {
-        record.PartitionKey = record.OwnerId;
         record.RowKey = TableKeys.NewestFirstRowKey(recordDate(record));
         await table.AddEntityAsync(record, cancellationToken);
     }

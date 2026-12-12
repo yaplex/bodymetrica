@@ -9,6 +9,7 @@ import { UserProfile } from '../shared/models/user-profile.model';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { AuthService } from '@auth0/auth0-angular';
+import { config } from '../../environments/environment';
 
 
 @Component({
@@ -20,6 +21,7 @@ import { AuthService } from '@auth0/auth0-angular';
 export class SettingsComponent implements AfterViewInit {
   @ViewChild(SpinnerComponent) spinner!: SpinnerComponent;
   userProfile: UserProfile = new UserProfile();
+  appVersion = config.appVersion;
   constructor(private userProfileService: UserProfileService, private storage: PersistenceService, private auth: AuthService, @Inject(DOCUMENT) private doc: Document) { }
 
   logout() {

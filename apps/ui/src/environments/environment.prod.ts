@@ -4,7 +4,8 @@ export const config = {
     "authorizationParams": {
         "audience": "https://api.bodymetrica.com"
     },
-    "apiUri": "https://api.bodymetrica.com",
-    "errorPath": "/error"
+    "apiUri": "https://bodymetrica.azure-api.net/api",
+    "errorPath": "/error",
+    "appVersion": "__APP_VERSION__"
 };
 

@@ -32,7 +32,8 @@ dotnet test --filter "FullyQualifiedName~MethodName"  # single test
 ```bash
 npm install
 npm start                 # dev server on http://bodymetrica.localhost:4220/
-npm run build
+npm run build             # development configuration (the angular.json default)
+npm run build:prod        # production configuration (environment.prod.ts) — what CI deploys
 npm test
 ```
 
@@ -51,19 +52,28 @@ BodyMetrica.UnitTests/  # xUnit + Moq tests
 
 ### API Routing
 
-Controllers use `[Route("[controller]")]` — **no `/api/` prefix**. In production, traffic routes through Azure API Management (APIM), which adds the `/bodymetrica` path segment at the infrastructure level.
+Controllers use `[Route("[controller]")]` — **no `/api/` prefix** in the app. In production, traffic routes through Azure API Management (`bodymetrica.azure-api.net`), whose API `bodymetrica-api` is mounted at path `/api` and forwards to the Container App.
 
-- `/WeightLog`, `/BloodPressureLog`, `/UserProfile` — not `/api/WeightLog` etc.
+- App routes: `/WeightLog`, `/BloodPressureLog`, `/UserProfile` — public URLs: `https://bodymetrica.azure-api.net/api/WeightLog` etc.
 - `GET /healthcheck` is anonymous; every other endpoint requires an Auth0 JWT.
+- APIM only forwards operations explicitly defined on `bodymetrica-api` (`/healthcheck` is not one). **Adding or renaming a controller route requires adding the matching APIM operation**, or APIM returns 404.
+- CORS for the browser is handled by an APIM `<cors>` policy (allowed origin `https://app.bodymetrica.com`); a new origin, method, or request header must be added there too. The app's own `AllowAnyOrigin` policy only matters when calling the API directly (local dev).
 
 ### Environment / Configuration
 
-Frontend base URL (`apiUri`):
+Frontend config (`config` export):
 
-- Dev: `https://localhost:7055` (`apps/ui/src/environments/environment.ts`)
-- Prod: `apps/ui/src/environments/environment.prod.ts` (swapped in by the `production` build configuration)
+- Dev: `apps/ui/src/environments/environment.ts` — `apiUri` `https://localhost:7055`, `appVersion` `dev`
+- Prod: `apps/ui/src/environments/environment.prod.ts` (swapped in by the `production` build configuration) — `apiUri` `https://bodymetrica.azure-api.net/api`; `appVersion` is the literal token `__APP_VERSION__`, replaced by the deploy workflow with `yyyy.MM.dd-<sha7>` (the workflow fails if the token is missing — don't remove or rename it).
 
-Table Storage is configured with `ConnectionStrings:BodyMetricaStorage` (local dev, via .NET User Secrets) or `TableStorage:ServiceUri` + managed identity (Azure). Never put secrets in `appsettings*.json`.
+Table Storage is configured with `ConnectionStrings:BodyMetricaStorage` (local dev, via .NET User Secrets) or `TableStorage:ServiceUri` + `DefaultAzureCredential` (managed identity in Azure; in Development the managed-identity probe is skipped, so the VS / `az login` session is used). Never put secrets in `appsettings*.json`.
+
+### Deployment
+
+- **UI:** `.github/workflows/ui-deploy-swa.yml` — on push to `main` touching `apps/ui/**`, runs `npm run build:prod` via the SWA deploy action and uploads `dist/bodymetrica-angular-ui/browser` to Azure Static Web Apps (`app-bodymetrica-com`, custom domain `app.bodymetrica.com`). No PR preview environments.
+- **API:** `.github/workflows/api-docker-build-push2acr.yml` — on push to `main` touching `apps/api/**`, builds the Docker image, pushes it to ACR, and deploys it to Container App `bodymetrica-api`.
+- `.github/workflows/ci.yml` builds and tests the API only; there is no UI build on PRs.
+- Azure resources live in resource group `rg-bodymetrica`.
 
 ## Issue Title Format
 

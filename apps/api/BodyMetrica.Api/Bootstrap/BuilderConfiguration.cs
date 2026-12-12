@@ -120,7 +120,14 @@ public static class BuilderConfiguration
         if (!string.IsNullOrWhiteSpace(connectionString))
             serviceClient = new TableServiceClient(connectionString);
         else if (!string.IsNullOrWhiteSpace(options.ServiceUri))
-            serviceClient = new TableServiceClient(new Uri(options.ServiceUri), new DefaultAzureCredential());
+        {
+            // Locally, skip the Managed Identity probe (IMDS is unreachable outside Azure and it
+            // retries for ~25s before falling through) and go straight to the VS / az-login session.
+            var credential = builder.Environment.IsDevelopment()
+                ? new DefaultAzureCredential(new DefaultAzureCredentialOptions { ExcludeManagedIdentityCredential = true })
+                : new DefaultAzureCredential();
+            serviceClient = new TableServiceClient(new Uri(options.ServiceUri), credential);
+        }
         else
             throw new InvalidOperationException(
                 "Azure Table Storage is not configured. Set 'ConnectionStrings:BodyMetricaStorage' " +

@@ -23,7 +23,5 @@ public static class WebAppConfiguration
         app.UseAuthorization();
 
         app.MapControllers();
-
-       // app.Migrate();
     }
 }

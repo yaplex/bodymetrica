@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /apps/api
+    schedule:
+      interval: weekly
+    ignore:
+      # MediatR 13+ moved to a commercial licence; it is pinned to 12.x on purpose.
+      - dependency-name: MediatR
+        update-types: ["version-update:semver-major"]
+    groups:
+      microsoft:
+        patterns: ["Microsoft.*", "System.*"]
+
+  - package-ecosystem: docker
+    directory: /apps/api/BodyMetrica.Api
+    schedule:
+      interval: weekly

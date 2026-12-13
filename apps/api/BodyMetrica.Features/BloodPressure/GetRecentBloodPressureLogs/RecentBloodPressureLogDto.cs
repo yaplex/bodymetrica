@@ -1,4 +1,6 @@
-﻿namespace BodyMetrica.Features.BloodPressure.GetRecentBloodPressureLogs;
+using BodyMetrica.Features.Persistence;
+
+namespace BodyMetrica.Features.BloodPressure.GetRecentBloodPressureLogs;
 
 public class RecentBloodPressureLogDto
 {
@@ -9,4 +11,13 @@ public class RecentBloodPressureLogDto
     public string? Note { get; set; }
     public DateTimeOffset RecordDate { get; set; }
 
+    public static RecentBloodPressureLogDto From(BloodPressureLogRecord record) => new()
+    {
+        Id = record.Id,
+        Systolic = record.Systolic,
+        Diastolic = record.Diastolic,
+        Pulse = record.Pulse,
+        Note = record.Note,
+        RecordDate = record.RecordDate
+    };
 }

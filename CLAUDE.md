@@ -94,6 +94,8 @@ GitHub issue titles use the same format as PR titles, without the issue id:
 
 ## Branch Naming
 
+Don't switch, create or check out branches unless the user asks or confirms it first. If the user asks for a side change (for example editing this CLAUDE.md) while work is in progress on a branch, make it on the current branch. Don't stash, commit or move to another branch to do it.
+
 Branches use this format:
 
 ```text

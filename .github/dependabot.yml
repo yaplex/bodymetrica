@@ -4,15 +4,42 @@ updates:
     directory: /apps/api
     schedule:
       interval: weekly
+    # PR titles must match <type>(<scope>): <summary> (.github/scripts/pr-title-lint.mjs).
+    commit-message:
+      prefix: chore
+      include: scope
     ignore:
       # MediatR 13+ moved to a commercial licence; it is pinned to 12.x on purpose.
       - dependency-name: MediatR
         update-types: ["version-update:semver-major"]
+      # These major versions follow the .NET major version; move them with <TargetFramework>, not on their own.
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: Microsoft.Bcl.Cryptography
+        update-types: ["version-update:semver-major"]
+      - dependency-name: Serilog.AspNetCore
+        update-types: ["version-update:semver-major"]
+      - dependency-name: Serilog.Extensions.Logging
+        update-types: ["version-update:semver-major"]
     groups:
       microsoft:
         patterns: ["Microsoft.*", "System.*"]
+      autofac:
+        patterns: ["Autofac*"]
+      serilog:
+        patterns: ["Serilog*"]
 
   - package-ecosystem: docker
     directory: /apps/api/BodyMetrica.Api
     schedule:
       interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    ignore:
+      # The image's .NET major must match <TargetFramework>; a runtime image alone can't run an older major.
+      - dependency-name: "dotnet/*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      dotnet-images:
+        patterns: ["dotnet/*"]

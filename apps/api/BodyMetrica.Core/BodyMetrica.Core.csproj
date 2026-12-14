@@ -10,7 +10,7 @@
 		<PackageReference Include="Azure.Data.Tables" Version="12.13.0" />
 		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
-		<PackageReference Include="Autofac" Version="8.4.0" />
+		<PackageReference Include="Autofac" Version="9.3.5" />
 		<PackageReference Include="Autofac.Extensions.DependencyInjection" Version="10.0.0" />
 		<PackageReference Include="Azure.Identity" Version="1.21.0" />
 		<PackageReference Include="FluentValidation" Version="12.2.0" />

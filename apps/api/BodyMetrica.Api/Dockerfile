@@ -1,6 +1,6 @@
 # Build context: apps/api
 #   docker build -f BodyMetrica.Api/Dockerfile -t bodymetrica-api:local .
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
 USER $APP_UID
 WORKDIR /app
 EXPOSE 8080

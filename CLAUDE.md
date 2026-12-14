@@ -97,10 +97,10 @@ GitHub issue titles use the same format as PR titles, without the issue id:
 Branches use this format:
 
 ```text
-alex/bodymetrica-{issue-id}-description
+alex/{issue-id}-description
 ```
 
-- e.g. `alex/bodymetrica-2-deploy-api-to-aca`
+- e.g. `alex/27-upgrade-to-dotnet11`
 
 ## PR Title Format
 

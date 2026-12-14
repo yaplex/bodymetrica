@@ -6,8 +6,6 @@ using Azure.Identity;
 using BodyMetrica.Api.Controllers;
 using BodyMetrica.Features.BloodPressure.AddNewBloodPressureLog;
 using BodyMetrica.Features.Persistence;
-using BodyMetrica.Infrastructure.DataAccess.Migrations;
-using FluentMigrator.Runner;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -46,7 +44,6 @@ public static class BuilderConfiguration
         AddFluentValidation(builder, assembliesToScan);
 
         builder.Services.AddHttpContextAccessor();
-        builder.Services.AddAutoMapper(assembliesToScan);
         builder.Services.AddHttpClient();
     }
 
@@ -143,13 +140,5 @@ public static class BuilderConfiguration
         builder.Services.AddSingleton<ILogRepository<BloodPressureLogRecord>>(
             new TableLogRepository<BloodPressureLogRecord>(
                 serviceClient.GetTableClient(options.BloodPressureLogsTable), x => x.RecordDate));
-    }
-
-    public static IApplicationBuilder Migrate(this IApplicationBuilder app)
-    {
-        using var scope = app.ApplicationServices.CreateScope();
-        var runner = scope.ServiceProvider.GetRequiredService<IMigrationRunner>();
-        runner.MigrateUp();
-        return app;
     }
 }

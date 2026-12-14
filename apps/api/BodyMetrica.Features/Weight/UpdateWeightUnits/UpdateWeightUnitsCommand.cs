@@ -5,7 +5,7 @@ namespace BodyMetrica.Features.Weight.UpdateWeightUnits;
 
 public class UpdateWeightUnitsCommand : IRequest
 {
-    public string WeightUnits { get; set; }
+    public string WeightUnits { get; set; } = string.Empty;
 }
 
 public class UpdateWeightUnitsRequestValidator : AbstractValidator<UpdateWeightUnitsCommand>

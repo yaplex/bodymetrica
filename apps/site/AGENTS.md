@@ -53,7 +53,7 @@ src/
 
 - Theme tokens live in the `@theme static` block of `src/styles/global.css`. Use them as utilities (`bg-primary`, `text-text-muted`, `border-border`). **Never hardcode hex colors in components.**
 - Reuse the class strings already in the components (type sizes, buttons, card shells, container `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`, section padding `py-16 lg:py-20`). Don't invent new font sizes, tracking, colors, radii or shadows.
-- **Colors:** `primary #7611a6` (violet), `highlight #c561f6` (light violet, the BrushHighlight underline), `secondary #4c11c6` (blue-violet, secondary button text and focus outlines). Text is the blue-gray family (`#141925`, `#3d4663`, `#505d84`); the footer is deep violet `#1c0056`. The brand mark's gradient stops are also tokens (`violet-light`, `violet`, `violet-deep`).
+- **Colors:** `primary #7611a6` (violet), `highlight #c561f6` (light violet, the BrushHighlight underline), `secondary #4c11c6` (blue-violet, secondary button text and focus outlines), `blue #2563eb` / `blue-dark #1d4ed8` (the home hero's "Get started free" button and its hover). Text is the blue-gray family (`#141925`, `#3d4663`, `#505d84`); the footer is deep violet `#1c0056`. The brand mark's gradient stops are also tokens (`violet-light`, `violet`, `violet-deep`).
 - **Font:** Rubik Variable for everything (`@fontsource-variable/rubik`, self-hosted).
 - **No dark mode.**
 - Buttons are rounded rectangles (`rounded-btn` 10px, `rounded-btn-sm` 8px), never pills. At most one Primary button per section.

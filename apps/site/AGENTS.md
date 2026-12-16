@@ -89,7 +89,7 @@ src/
 - Page URLs end with a slash (`build.format: 'directory'`). Write internal links as `/path/`.
 - `public/staticwebapp.config.json`: `"trailingSlash": "auto"` (not `always`, which would redirect files too), the 404 page via `responseOverrides`, and a one-year immutable cache for the hashed `/_astro/*` files.
 - Never rename or move a URL without a 301 redirect in `staticwebapp.config.json` (not Astro's `redirects`, which builds meta-refresh pages).
-- Deploys run from `.github/workflows/azure-static-web-apps-zealous-wave-08c4d910f.yml` (repository root; keep that exact filename) and are authorized with GitHub OIDC (deployment authorization policy **GitHub**). Keep `id-token: write` and `github_id_token` in both jobs: Azure expects the GitHub token. Setup is in `README.md`.
+- Deploys run from the site's Azure-generated `.github/workflows/azure-static-web-apps-*.yml` (repository root; keep its exact filename once it exists) and are authorized with GitHub OIDC (deployment authorization policy **GitHub**). Keep `id-token: write` and `github_id_token` in both jobs: Azure expects the GitHub token. Setup is in `README.md`.
 
 ## Copy
 

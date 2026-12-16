@@ -17,8 +17,6 @@
   --color-primary-dark: #5c0d82;
   --color-secondary: #4c11c6; /* blue-violet: secondary button text, focus outlines */
   --color-highlight: #c561f6; /* light violet: the BrushHighlight underline */
-  --color-blue: #2563eb; /* blue: the home hero's primary button */
-  --color-blue-dark: #1d4ed8;
 
   /* The three gradient stops of the brand mark (favicon, Logo) */
   --color-violet-light: #c561f6;

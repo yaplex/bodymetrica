@@ -8,6 +8,7 @@ BodyMetrica tracks body measurements (weight, blood pressure) and is built on Az
 
 - **Backend:** .NET ASP.NET Core API (`apps/api/`)
 - **Frontend:** Angular SPA (`apps/ui/`)
+- **Marketing site:** Astro static site for `bodymetrica.com` (`apps/site/`; its own rules are in `apps/site/AGENTS.md`)
 - **Database:** Azure Table Storage
 - **Auth:** Auth0 (`auth.bodymetrica.com`, audience `https://api.bodymetrica.com`)
 
@@ -36,6 +37,14 @@ npm run build             # development configuration (the angular.json default)
 npm run build:prod        # production configuration (environment.prod.ts) — what CI builds and deploys
 npm test                  # Karma, watch mode
 npm run test:ci           # single headless run, as in CI
+```
+
+### Marketing site (`apps/site/`)
+
+```bash
+npm install
+npm run dev               # dev server on http://bodymetrica.localhost:4321/
+npm run build             # static build to dist/
 ```
 
 ## Architecture
@@ -73,9 +82,11 @@ Table Storage is configured with `ConnectionStrings:BodyMetricaStorage` (local d
 
 - **UI:** `.github/workflows/azure-static-web-apps-ashy-rock-00da9a20f.yml` — **keep this exact filename** (SWA's GitHub OIDC deploy auth identifies the app by it; a rename fails with "Could not determine the Static Web App"). On push to `main` touching `apps/ui/**`, runs `npm run build:prod` via the SWA deploy action and uploads `dist/bodymetrica-angular-ui/browser` to Azure Static Web Apps (`app-bodymetrica-com`, custom domain `app.bodymetrica.com`). No PR preview environments.
 - **API:** `.github/workflows/api-docker-build-push2acr.yml` — on push to `main` touching `apps/api/**`, builds the Docker image, pushes it to ACR, and deploys it to Container App `bodymetrica-api`.
-- `.github/workflows/ci.yml` runs on pull requests only (not on push to `main`): the `api` job builds and tests the API, and the `ui` job runs `npm ci`, `npm run build:prod` and `npm run test:ci`.
+- **Site:** `.github/workflows/azure-static-web-apps-zealous-wave-08c4d910f.yml` — **keep this exact filename** (same SWA OIDC reason). On push to `main` touching `apps/site/**`, builds `apps/site` and deploys `dist/` to Static Web App `bodymetrica-com` (resource group `rg-web-prod`, custom domains `bodymetrica.com`, `www.bodymetrica.com`). PRs touching `apps/site/**` get a preview environment, whose URL is posted as a PR comment and removed when the PR closes.
+- **Each app builds independently.** Every build/deploy workflow is path-filtered to its own app folder (plus its own workflow file), so a change to one app never builds or deploys another. Keep it that way when adding or editing workflows.
+- PR checks (pull requests only, not on push to `main`): `.github/workflows/ci-api.yml` (`apps/api/**`) builds and tests the API; `.github/workflows/ci-ui.yml` (`apps/ui/**`) runs `npm ci`, `npm run build:prod` and `npm run test:ci`. The site's PR check is its preview build. `pr-title-lint.yml` runs on every PR.
 - `apps/ui/public/staticwebapp.config.json` sets the SWA `navigationFallback` to `/index.html`, so Angular routes such as `/weight` don't 404 on refresh. Keep it when touching `public/`.
-- Azure resources live in resource group `rg-bodymetrica`.
+- Azure resources live in resource group `rg-bodymetrica`, except the site's Static Web App `bodymetrica-com`, which is in `rg-web-prod`.
 
 ## Issue Title Format
 

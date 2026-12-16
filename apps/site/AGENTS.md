@@ -16,7 +16,7 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 
 Run `npm run build` after every change. A clean build is the minimum check: it validates image imports and TypeScript in `.astro` files.
 
-Every pull request gets an Azure Static Web Apps preview environment; the workflow posts its URL as a PR comment.
+The site lives in `apps/site/` of the BodyMetrica monorepo; the repository-wide rules in the root `CLAUDE.md` apply too. Every pull request that touches `apps/site/**` gets an Azure Static Web Apps preview environment; the workflow posts its URL as a PR comment.
 
 ### Git workflow
 
@@ -89,7 +89,7 @@ src/
 - Page URLs end with a slash (`build.format: 'directory'`). Write internal links as `/path/`.
 - `public/staticwebapp.config.json`: `"trailingSlash": "auto"` (not `always`, which would redirect files too), the 404 page via `responseOverrides`, and a one-year immutable cache for the hashed `/_astro/*` files.
 - Never rename or move a URL without a 301 redirect in `staticwebapp.config.json` (not Astro's `redirects`, which builds meta-refresh pages).
-- Deploys run from `.github/workflows/azure-static-web-apps-zealous-wave-08c4d910f.yml` and are authorized with GitHub OIDC (deployment authorization policy **GitHub**). Keep `id-token: write` and `github_id_token` in both jobs: Azure expects the GitHub token. Setup is in `README.md`.
+- Deploys run from `.github/workflows/azure-static-web-apps-zealous-wave-08c4d910f.yml` (repository root; keep that exact filename) and are authorized with GitHub OIDC (deployment authorization policy **GitHub**). Keep `id-token: write` and `github_id_token` in both jobs: Azure expects the GitHub token. Setup is in `README.md`.
 
 ## Copy
 

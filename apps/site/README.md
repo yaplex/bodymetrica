@@ -19,7 +19,7 @@ All commands are run from the root of the project, from a terminal:
 
 ## Deployment
 
-`.github/workflows/azure-static-web-apps-zealous-wave-08c4d910f.yml` builds the site and deploys `dist/` to the Static Web App `bodymetrica-com` (resource group `rg-web-prod`) on every push to `main`. Every pull request to `main` gets its own preview environment: the workflow posts the preview URL as one PR comment, updates it on each push, and deletes the environment when the PR closes.
+The site lives in `apps/site/` of the BodyMetrica monorepo. `.github/workflows/azure-static-web-apps-zealous-wave-08c4d910f.yml` (at the repository root) builds the site and deploys `dist/` to the Static Web App `bodymetrica-com` (resource group `rg-web-prod`) on every push to `main` that touches `apps/site/**`. API and UI changes never trigger it, and site changes never trigger the API or UI workflows. Every pull request to `main` that touches `apps/site/**` gets its own preview environment: the workflow posts the preview URL as one PR comment, updates it on each push, and deletes the environment when the PR closes.
 
 Deployments are authorized with GitHub OIDC. The Static Web App's deployment authorization policy is **GitHub**, so Azure accepts a deploy only from a GitHub Actions run in this repository. Both jobs need `permissions: id-token: write` and pass the token to the deploy action as `github_id_token`. The workflow also sends the deployment token from the secret `AZURE_STATIC_WEB_APPS_API_TOKEN_ZEALOUS_WAVE_08C4D910F`, which Azure added when it linked the repository.
 

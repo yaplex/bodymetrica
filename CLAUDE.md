@@ -82,11 +82,11 @@ Table Storage is configured with `ConnectionStrings:BodyMetricaStorage` (local d
 
 - **UI:** `.github/workflows/azure-static-web-apps-ashy-rock-00da9a20f.yml` — **keep this exact filename** (SWA's GitHub OIDC deploy auth identifies the app by it; a rename fails with "Could not determine the Static Web App"). On push to `main` touching `apps/ui/**`, runs `npm run build:prod` via the SWA deploy action and uploads `dist/bodymetrica-angular-ui/browser` to Azure Static Web Apps (`app-bodymetrica-com`, custom domain `app.bodymetrica.com`). No PR preview environments.
 - **API:** `.github/workflows/api-docker-build-push2acr.yml` — on push to `main` touching `apps/api/**`, builds the Docker image, pushes it to ACR, and deploys it to Container App `bodymetrica-api`.
-- **Site:** no deploy workflow yet. It will be the Azure-generated `azure-static-web-apps-*.yml` committed when the site's Static Web App is connected to this repository in the Azure portal. When it lands, path-filter it to `apps/site/**` and point it at `apps/site` (output `dist`).
+- **Site:** `.github/workflows/azure-static-web-apps-orange-flower-0c02a7c0f.yml` — **keep this exact filename** (same SWA OIDC reason). On push to `main` touching `apps/site/**`, builds `apps/site` and deploys `dist/` to Static Web App `bodymetrica-com` (resource group `rg-web-prod`, custom domains `bodymetrica.com`, `www.bodymetrica.com`; DNS on Cloudflare). PRs touching `apps/site/**` get a preview environment, whose URL is posted as a PR comment and removed when the PR closes.
 - **Each app builds independently.** Every deploy workflow is path-filtered to its own app folder (plus its own workflow file), so a change to one app never deploys another, and a site-only change never runs the API or UI builds. Keep it that way when adding or editing workflows.
 - `.github/workflows/ci.yml` runs on pull requests only (not on push to `main`), and only when `apps/api/**`, `apps/ui/**` or `ci.yml` changes: the `api` job builds and tests the API, and the `ui` job runs `npm ci`, `npm run build:prod` and `npm run test:ci`. `pr-title-lint.yml` runs on every PR.
 - `apps/ui/public/staticwebapp.config.json` sets the SWA `navigationFallback` to `/index.html`, so Angular routes such as `/weight` don't 404 on refresh. Keep it when touching `public/`.
-- Azure resources live in resource group `rg-bodymetrica`.
+- Azure resources live in resource group `rg-bodymetrica`, except the site's Static Web App `bodymetrica-com`, which is in `rg-web-prod`.
 
 ## Issue Title Format
 

@@ -1,0 +1,28 @@
+---
+/**
+ * SectionHeading - Eyebrow + title + optional intro, shared by page sections
+ */
+interface Props {
+  /** Small uppercase line above the title */
+  eyebrow?: string;
+  title: string;
+  /** Optional paragraph under the title */
+  intro?: string;
+  /** Center the heading (default: left-aligned) */
+  center?: boolean;
+  /** Drop the readable-width cap, so the title can span the container */
+  fullWidth?: boolean;
+}
+
+const { eyebrow, title, intro, center = false, fullWidth = false } = Astro.props;
+---
+
+<div class:list={[!fullWidth && 'max-w-2xl', center && 'mx-auto text-center']}>
+  {
+    eyebrow && (
+      <p class="mb-3 text-[0.8125rem] font-medium uppercase tracking-[0.14em] text-primary">{eyebrow}</p>
+    )
+  }
+  <h2 class="text-3xl sm:text-[2.0625rem] lg:text-[2.5rem] font-semibold leading-[1.15] tracking-tight text-text">{title}</h2>
+  {intro && <p class="mt-5 text-lg text-text-body leading-relaxed">{intro}</p>}
+</div>

@@ -1,0 +1,31 @@
+---
+/**
+ * PageHero - Soft violet band with the page title, for pages without the home hero (About, legal pages)
+ *
+ * @example
+ * ```astro
+ * <PageHero eyebrow="About" title="About BodyMetrica" lead="A free weight and blood pressure tracker." />
+ * ```
+ */
+interface Props {
+  /** Small uppercase line above the title */
+  eyebrow?: string;
+  /** The page h1 */
+  title: string;
+  /** Intro paragraph under the title */
+  lead?: string;
+}
+
+const { eyebrow, title, lead } = Astro.props;
+---
+
+<section class="bg-surface">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+    <div class="max-w-2xl">
+      {eyebrow && <p class="mb-3 text-[0.8125rem] font-medium uppercase tracking-[0.14em] text-primary">{eyebrow}</p>}
+      <h1 class="text-4xl sm:text-5xl font-semibold leading-[1.1] tracking-[-0.03em] text-text text-balance">{title}</h1>
+      {lead && <p class="mt-5 text-lg text-text-body leading-relaxed">{lead}</p>}
+      <slot />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,22 @@
+---
+/**
+ * HeroPhone - The app on a phone (transparent PNG mockup) for the home hero
+ *
+ * @description
+ * Faces left, toward the hero copy (a `-right` version sits next to it in `screenshots/`).
+ * Loads eagerly: it is the first image on the page. The screenshot shows sample readings only.
+ */
+import { Image } from 'astro:assets';
+import phone from '@/assets/screenshots/bodymetrica-on-mobile-device-left.png';
+---
+
+<Image
+  src={phone}
+  alt="BodyMetrica open on a phone, showing a list of sample weight readings with a button to add a new one"
+  width={704}
+  widths={[288, 352, 576, 704]}
+  sizes="(min-width: 1024px) 22rem, (min-width: 640px) 20rem, 18rem"
+  loading="eager"
+  fetchpriority="high"
+  class="w-full max-w-72 sm:max-w-80 lg:max-w-88 mx-auto"
+/>

@@ -1,0 +1,247 @@
+---
+/**
+ * Header - Site header with responsive navigation
+ *
+ * @description
+ * A sticky site header with the logo, navigation links (items with `children`
+ * open a dropdown), the CTA links on the right (Sign in, Get started free)
+ * and a mobile hamburger menu. Links come from `navigation.header` in site config.
+ *
+ * @example
+ * ```astro
+ * <Header />
+ * <Header transparent /> <!-- over a hero; turns solid on scroll -->
+ * ```
+ */
+import { siteConfig } from "@/config";
+import { Icon } from "astro-icon/components";
+import Logo from "./Logo.astro";
+
+interface Props {
+  /** Transparent until scrolled (for heroes that sit under the header) */
+  transparent?: boolean;
+}
+
+const { transparent = false } = Astro.props;
+const { header: headerNav } = siteConfig.navigation;
+const mainNavItems = headerNav.main;
+
+// Separate CTA buttons by variant
+const ghostCTAs = headerNav.cta.filter((cta) => cta.variant === "ghost");
+const primaryCTA = headerNav.cta.find((cta) => cta.variant === "primary");
+
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isActive = (href?: string) =>
+  !!href &&
+  (href === "/"
+    ? currentPath === "/"
+    : currentPath === href.replace(/\/$/, "") || currentPath.startsWith(href));
+const isItemActive = (item: (typeof mainNavItems)[number]) =>
+  item.children?.length
+    ? item.children.some((child) => isActive(child.href))
+    : isActive(item.href);
+
+const linkClass =
+  "text-[0.9rem] font-medium transition-colors rounded-md px-2 py-3 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background focus:outline-none";
+const mobileLinkClass =
+  "block px-3 py-3 rounded-md text-text hover:text-primary aria-[current=page]:text-primary transition-colors text-base font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset";
+---
+
+<header
+  id="site-header"
+  class:list={[
+    "group sticky top-0 z-50 transition-[background-color,box-shadow] duration-300 data-scrolled:shadow-[0_2px_12px_rgb(0_0_0/0.08)]",
+    transparent ? "bg-transparent data-scrolled:bg-background" : "bg-background",
+  ]}
+>
+  <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
+    <div class="flex items-center justify-between h-20 group-data-scrolled:h-16 transition-[height] duration-300">
+      <!-- Logo -->
+      <a href="/" class="flex items-center" aria-label={`${siteConfig.name} home`}>
+        <Logo />
+      </a>
+
+      <!-- Desktop Navigation -->
+      <div class="hidden md:flex self-stretch items-center gap-4 lg:gap-5 xl:gap-7 ml-auto">
+        {
+          mainNavItems.map((item) =>
+            item.children?.length ? (
+              /* Submenu hangs from the header's bottom edge */
+              <div class="relative group/dropdown flex h-full items-center" data-dropdown>
+                <a
+                  href={item.href ?? item.children[0].href}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  aria-haspopup="true"
+                  class:list={["inline-flex items-center gap-1", linkClass, isItemActive(item) ? "text-primary" : "text-text"]}
+                >
+                  {item.label}
+                  <Icon name="lucide:chevron-down" class="w-4 h-4" aria-hidden="true" />
+                </a>
+                <ul class="absolute left-2 top-full w-60 py-4 bg-background border-t-3 border-primary shadow-[0_2px_5px_rgb(0_0_0/0.1)] invisible opacity-0 transition-[opacity,visibility] duration-200 group-hover/dropdown:visible group-hover/dropdown:opacity-100 group-focus-within/dropdown:visible group-focus-within/dropdown:opacity-100">
+                  {item.children.map((child) => (
+                    <li>
+                      <a
+                        href={child.href}
+                        aria-current={isActive(child.href) ? "page" : undefined}
+                        class:list={[
+                          "block px-8 py-1.5 text-[0.9rem] leading-7 transition-colors hover:text-primary focus:outline-none focus-visible:text-primary focus-visible:underline",
+                          isActive(child.href) ? "text-primary" : "text-text/80",
+                        ]}
+                      >
+                        {child.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <a
+                href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
+                class:list={[linkClass, isActive(item.href) ? "text-primary" : "text-text"]}
+              >
+                {item.label}
+              </a>
+            ),
+          )
+        }
+      </div>
+
+      <!-- Desktop Actions -->
+      <div class="hidden md:flex items-center gap-2 lg:gap-4 ml-4 lg:ml-6">
+        {
+          ghostCTAs.map((cta) => (
+            <a href={cta.href} class:list={[linkClass, "text-text"]}>
+              {cta.label}
+            </a>
+          ))
+        }
+        {
+          primaryCTA && (
+            <a
+              href={primaryCTA.href}
+              class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-btn-sm px-4.5 py-2.5 text-sm font-medium transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary bg-primary text-white hover:bg-primary-dark"
+            >
+              {primaryCTA.label}
+            </a>
+          )
+        }
+      </div>
+
+      <!-- Mobile menu button -->
+      <button
+        id="mobile-menu-button"
+        type="button"
+        aria-label="Toggle mobile menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="md:hidden p-2 rounded-btn-sm bg-primary hover:bg-primary-dark transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+      >
+        <Icon name="lucide:menu" id="menu-icon-open" class="w-5 h-5 text-white" aria-hidden="true" />
+        <Icon name="lucide:x" id="menu-icon-close" class="hidden w-5 h-5 text-white" aria-hidden="true" />
+      </button>
+    </div>
+  </nav>
+</header>
+
+<!-- Mobile Navigation Overlay -->
+<div id="mobile-menu" class="fixed inset-0 z-40 hidden md:hidden" role="dialog" aria-modal="true" aria-label="Mobile navigation menu">
+  <div id="mobile-menu-backdrop" class="absolute inset-0 bg-background/80 backdrop-blur-sm"></div>
+  <nav
+    id="mobile-menu-panel"
+    class="absolute left-4 right-4 mt-2 overflow-y-auto overscroll-contain rounded-md bg-background shadow-[0_1px_20px_10px_rgb(0_0_0/0.08)]"
+    aria-label="Mobile navigation"
+  >
+    <div class="px-4 py-4 space-y-1">
+      {
+        mainNavItems.map((item) =>
+          item.children?.length ? (
+            <div>
+              <p class="px-3 py-3 text-text text-base font-medium">{item.label}</p>
+              <div class="ml-3 border-l border-border pl-2">
+                {item.children.map((child) => (
+                  <a href={child.href} aria-current={isActive(child.href) ? "page" : undefined} class={mobileLinkClass}>
+                    {child.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <a href={item.href} aria-current={isActive(item.href) ? "page" : undefined} class={mobileLinkClass}>
+              {item.label}
+            </a>
+          ),
+        )
+      }
+      <div class="border-t border-border my-2"></div>
+      {
+        ghostCTAs.map((cta) => (
+          <a href={cta.href} class={mobileLinkClass}>
+            {cta.label}
+          </a>
+        ))
+      }
+      {
+        primaryCTA && (
+          <a
+            href={primaryCTA.href}
+            class="block px-6.5 py-3.75 rounded-btn bg-primary text-white hover:bg-primary-dark transition-colors text-base font-medium text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+          >
+            {primaryCTA.label}
+          </a>
+        )
+      }
+    </div>
+  </nav>
+</div>
+
+<script>
+  const header = document.getElementById("site-header");
+  const mobileMenuButton = document.getElementById("mobile-menu-button");
+  const mobileMenu = document.getElementById("mobile-menu");
+  const mobileMenuPanel = document.getElementById("mobile-menu-panel");
+  const mobileMenuBackdrop = document.getElementById("mobile-menu-backdrop");
+  const menuIconOpen = document.getElementById("menu-icon-open");
+  const menuIconClose = document.getElementById("menu-icon-close");
+
+  function setMenuOpen(open: boolean) {
+    if (open && header && mobileMenuPanel) {
+      // Fit the panel between the header and the bottom of the screen so long menus scroll
+      const bottom = header.getBoundingClientRect().bottom;
+      mobileMenuPanel.style.top = `${bottom}px`;
+      mobileMenuPanel.style.maxHeight = `calc(100dvh - ${bottom}px - 1.5rem)`;
+    }
+    mobileMenu?.classList.toggle("hidden", !open);
+    mobileMenuButton?.setAttribute("aria-expanded", String(open));
+    menuIconOpen?.classList.toggle("hidden", open);
+    menuIconClose?.classList.toggle("hidden", !open);
+    document.body.style.overflow = open ? "hidden" : "";
+  }
+
+  // Compact header once scrolled; separate thresholds prevent flicker at the boundary
+  function updateHeaderState() {
+    if (!header) return;
+    const scrolled = header.hasAttribute("data-scrolled");
+    if (!scrolled && window.scrollY > 40) {
+      header.setAttribute("data-scrolled", "");
+    } else if (scrolled && window.scrollY < 8) {
+      header.removeAttribute("data-scrolled");
+    }
+  }
+
+  updateHeaderState();
+  window.addEventListener("scroll", updateHeaderState, { passive: true });
+
+  mobileMenuButton?.addEventListener("click", () =>
+    setMenuOpen(mobileMenuButton.getAttribute("aria-expanded") !== "true"),
+  );
+  mobileMenuBackdrop?.addEventListener("click", () => setMenuOpen(false));
+  mobileMenu?.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setMenuOpen(false)));
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && mobileMenuButton?.getAttribute("aria-expanded") === "true") {
+      setMenuOpen(false);
+      mobileMenuButton.focus();
+    }
+  });
+</script>

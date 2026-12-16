@@ -1,0 +1,35 @@
+---
+/**
+ * Logo - Placeholder brand logo: a violet gradient tile with a pulse line, and the "BodyMetrica" wordmark
+ *
+ * @description
+ * Drawn in HTML until the real logo exists; then replace this component's markup with the logo
+ * files from src/assets/brand/. The tile matches public/favicon.svg.
+ *
+ * @example
+ * ```astro
+ * <Logo />
+ * <Logo onDark /> <!-- footer -->
+ * ```
+ */
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  /** White wordmark for dark backgrounds */
+  onDark?: boolean;
+}
+
+const { onDark = false } = Astro.props;
+---
+
+<span class="inline-flex items-center gap-2.5">
+  <span
+    class="flex h-8 w-8 items-center justify-center rounded-lg bg-linear-135 from-violet-light via-violet to-violet-deep"
+    aria-hidden="true"
+  >
+    <Icon name="lucide:activity" class="w-5 h-5 text-white" />
+  </span>
+  <span class:list={['text-xl font-semibold tracking-tight', onDark ? 'text-white' : 'text-text']}>
+    Body<span class={onDark ? 'text-violet-light' : 'text-primary'}>Metrica</span>
+  </span>
+</span>

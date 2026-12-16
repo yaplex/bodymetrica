@@ -1,0 +1,84 @@
+---
+/**
+ * HomeHero - Home page hero: violet-to-blue background, headline and buttons on the left, a visual on the right
+ *
+ * @description
+ * Sits under the transparent header (BaseLayout `transparentHeader`), which turns white once the
+ * page scrolls. One phrase of the title can get the violet underline (`highlight`). The right
+ * column is the default slot (e.g. HeroPhone); it stacks under the copy below lg.
+ *
+ * @example
+ * ```astro
+ * <HomeHero
+ *   eyebrow="Free weight and blood pressure tracker"
+ *   title="Track your weight and blood pressure"
+ *   highlight="blood pressure"
+ *   subtitle="…"
+ *   primaryCTA={{ label: 'Get started free', href: siteConfig.appUrl }}
+ *   secondaryCTA={{ label: 'Sign in', href: siteConfig.appUrl }}
+ * >
+ *   <HeroPhone />
+ * </HomeHero>
+ * ```
+ */
+import { Icon } from 'astro-icon/components';
+import BrushHighlight from '@/components/ui/BrushHighlight.astro';
+
+interface CTA {
+  label: string;
+  href: string;
+  /** Optional Iconify icon name shown after the label (e.g. an arrow) */
+  iconEnd?: string;
+}
+
+interface Props {
+  /** Small uppercase line above the headline */
+  eyebrow?: string;
+  title: string;
+  /** Phrase inside `title` to underline */
+  highlight?: string;
+  /** Supporting text below the headline */
+  subtitle?: string;
+  primaryCTA?: CTA;
+  /** Second button (white, blue-violet text), before the primary one */
+  secondaryCTA?: CTA;
+}
+
+const { eyebrow, title, highlight, subtitle, primaryCTA, secondaryCTA } = Astro.props;
+const button =
+  'w-full sm:w-auto inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-btn px-6.5 py-3.75 text-base font-medium transition-[background-color,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary';
+---
+
+<section class="relative -mt-20 overflow-hidden bg-linear-160 from-surface to-surface-blue">
+  <!-- 48px below the 80px header -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-16 lg:pb-24 grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-16">
+    <div class="text-center lg:text-left">
+      {eyebrow && <p class="mb-5 text-[0.8125rem] font-medium uppercase tracking-[0.14em] text-primary">{eyebrow}</p>}
+      <h1 class="max-w-[700px] mx-auto lg:mx-0 text-4xl md:text-[3.875rem] font-semibold leading-[1.15]! md:leading-[1.02]! tracking-[-0.03em]! text-text text-balance">
+        <BrushHighlight text={title} highlight={highlight} />
+      </h1>
+      {subtitle && <p class="mt-6 max-w-[520px] mx-auto lg:mx-0 text-lg text-text-body leading-relaxed">{subtitle}</p>}
+      {
+        (primaryCTA || secondaryCTA) && (
+          <div class="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+            {secondaryCTA && (
+              <a href={secondaryCTA.href} class:list={[button, 'bg-background text-secondary hover:shadow-[0_2px_8px_rgb(20_25_37/0.08)]']}>
+                {secondaryCTA.label}
+                {secondaryCTA.iconEnd && <Icon name={secondaryCTA.iconEnd} class="w-5 h-5" aria-hidden="true" />}
+              </a>
+            )}
+            {primaryCTA && (
+              <a href={primaryCTA.href} class:list={[button, 'bg-primary text-white hover:bg-primary-dark']}>
+                {primaryCTA.label}
+                {primaryCTA.iconEnd && <Icon name={primaryCTA.iconEnd} class="w-5 h-5" aria-hidden="true" />}
+              </a>
+            )}
+          </div>
+        )
+      }
+    </div>
+    <div class="min-w-0">
+      <slot />
+    </div>
+  </div>
+</section>

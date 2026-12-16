@@ -1,0 +1,122 @@
+---
+/**
+ * ContactCta - Call-to-action band above the footer that sends visitors to sign up, in three designs
+ *
+ * @description
+ * Same copy and link in every design; `variant` picks the look (all three render
+ * the same props). The rendered section carries `data-cta-variant`.
+ *
+ * - `gradient` (default): full-width band with the hero's violet-to-blue gradient,
+ *   violet underline on `highlight`, violet button
+ * - `minimal`: centred heading with the violet underline on white, no card
+ * - `solid`: violet card on white with faint rings and a white button
+ *
+ * `text` takes inline Markdown: `**bold**` and `[links](/path/)`.
+ *
+ * @example
+ * ```astro
+ * <ContactCta />
+ * <ContactCta variant="solid" />
+ * ```
+ */
+import { Icon } from 'astro-icon/components';
+import BrushHighlight from '@/components/ui/BrushHighlight.astro';
+import { siteConfig } from '@/config';
+import { inlineMarkdown } from '@/lib/format';
+
+export type ContactCtaVariant = 'gradient' | 'minimal' | 'solid';
+
+interface Props {
+  /** Design to render (default `gradient`) */
+  variant?: ContactCtaVariant;
+  /** Section id */
+  id?: string;
+  title?: string;
+  /** Phrase inside `title` underlined in violet (`gradient` and `minimal` only) */
+  highlight?: string;
+  /** Inline Markdown: `**bold**` and `[links](/path/)` */
+  text?: string;
+  cta?: { label: string; href: string };
+}
+
+const {
+  variant = 'gradient',
+  id = 'get-started',
+  title = 'Start tracking today, for free',
+  highlight = 'for free',
+  text = 'Create an account and add your first weight or blood pressure reading.',
+  cta = { label: 'Get started free', href: siteConfig.appUrl },
+} = Astro.props;
+
+const html = text ? inlineMarkdown(text) : '';
+// Bold and links inside `text`, on light and on dark backgrounds
+const richLight =
+  '[&_strong]:font-semibold [&_strong]:text-text [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-primary-dark';
+const richDark = '[&_strong]:font-semibold [&_strong]:text-white [&_a]:font-medium [&_a]:text-white [&_a]:underline [&_a]:underline-offset-4';
+
+const container = 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8';
+const heading = 'text-2xl sm:text-[1.75rem] md:text-4xl font-semibold leading-[1.15] tracking-tight';
+const button =
+  'flex-none inline-flex w-full md:w-auto items-center justify-center gap-2 whitespace-nowrap rounded-btn px-7 py-4 text-base font-medium transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2';
+const buttonPrimary = `${button} bg-primary text-white hover:bg-primary-dark focus-visible:outline-secondary`;
+const buttonOnViolet = `${button} bg-background text-primary hover:bg-surface focus-visible:outline-white`;
+---
+
+{
+  variant === 'gradient' && (
+    <section id={id} data-cta-variant={variant} class="bg-linear-160 from-surface to-surface-blue py-20">
+      <div class="max-w-275 mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-start gap-10 md:flex-row md:items-center md:justify-between">
+        <div class="flex flex-col gap-3 max-w-2xl">
+          <h2 class:list={[heading, 'text-text']}>
+            <BrushHighlight text={title} highlight={highlight} />
+          </h2>
+          {html && <p class:list={['text-base text-text-body', richLight]} set:html={html} />}
+        </div>
+        <a href={cta.href} class={buttonPrimary}>
+          {cta.label}
+          <Icon name="lucide:arrow-right" class="w-5 h-5" aria-hidden="true" />
+        </a>
+      </div>
+    </section>
+  )
+}
+
+{
+  variant === 'minimal' && (
+    <section id={id} data-cta-variant={variant} class="bg-background border-t border-border py-20 lg:py-24">
+      <div class="text-center max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-2xl sm:text-[2.0625rem] lg:text-[2.5rem] font-semibold leading-[1.15] tracking-tight text-text">
+          <BrushHighlight text={title} highlight={highlight} />
+        </h2>
+        {html && <p class:list={['mt-5 text-lg text-text-body leading-relaxed', richLight]} set:html={html} />}
+        <div class="mt-8">
+          <a href={cta.href} class={buttonPrimary}>
+            {cta.label}
+            <Icon name="lucide:arrow-right" class="w-5 h-5" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  variant === 'solid' && (
+    <section id={id} data-cta-variant={variant} class="bg-background py-20">
+      <div class={container}>
+        <div class="relative overflow-hidden rounded-3xl bg-primary px-8 py-12 sm:px-12 lg:px-16 lg:py-14 flex flex-col items-start gap-10 md:flex-row md:items-center md:justify-between">
+          <div class="pointer-events-none absolute -right-16 -bottom-28 h-80 w-80 rounded-full border-40 border-white/10" aria-hidden="true" />
+          <div class="pointer-events-none absolute right-40 -top-20 h-40 w-40 rounded-full bg-white/10" aria-hidden="true" />
+          <div class="relative flex flex-col gap-3 max-w-2xl">
+            <h2 class:list={[heading, 'text-white']}>{title}</h2>
+            {html && <p class:list={['text-base text-white/85', richDark]} set:html={html} />}
+          </div>
+          <a href={cta.href} class:list={[buttonOnViolet, 'relative']}>
+            {cta.label}
+            <Icon name="lucide:arrow-right" class="w-5 h-5" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,67 @@
+---
+/**
+ * BrushHighlight - Text with one phrase underlined by a violet double stroke
+ *
+ * @description
+ * Renders `text` as is, wrapping the first occurrence of `highlight` in the
+ * `highlight` (light violet) double stroke used by the hero headline. Renders plain text when
+ * `highlight` is missing or not found. The phrase never wraps, so a phrase too wide for a
+ * phone can pass `mobileLines` to split it there.
+ *
+ * @example
+ * ```astro
+ * <BrushHighlight text="Track your weight and blood pressure" highlight="blood pressure" />
+ * <BrushHighlight
+ *   text="Your weight and blood pressure history"
+ *   highlight="blood pressure history"
+ *   mobileLines={['blood pressure', 'history']}
+ * />
+ * ```
+ */
+
+interface Props {
+  text: string;
+  /** Phrase inside `text` to underline (first match only) */
+  highlight?: string;
+  /**
+   * On phones (below `sm`), split `highlight` into these pieces, each kept on one line with its
+   * own stroke. Joined with spaces, they must equal `highlight`; otherwise this is ignored.
+   */
+  mobileLines?: string[];
+}
+
+const { text, highlight, mobileLines } = Astro.props;
+
+const index = highlight ? text.indexOf(highlight) : -1;
+const parts =
+  highlight && index >= 0
+    ? { before: text.slice(0, index), match: highlight, after: text.slice(index + highlight.length) }
+    : null;
+const lines = mobileLines && mobileLines.join(' ') === highlight ? mobileLines : null;
+
+// Shared by every stroke
+const svg: astroHTML.JSX.SVGAttributes = {
+  viewBox: '0 0 200 16',
+  preserveAspectRatio: 'none',
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': '3.5',
+  'stroke-linecap': 'round',
+  'aria-hidden': 'true',
+};
+const strokeClass = 'absolute left-0 bottom-0 z-0 h-4 w-full text-highlight';
+const top = 'M3 5 C 60 2 140 3 197 4';
+const bottom = 'M8 14 C 70 11 150 12 192 12';
+---
+
+{
+  // One line on purpose: compressHTML is off, so line breaks here would render as spaces
+  // ("small businesses ." when the highlight ends the sentence)
+  parts && lines ? (
+    <>{parts.before}<span class="relative sm:inline-block sm:whitespace-nowrap sm:pb-[10px]">{lines.map((line, i) => (<>{i > 0 && ' '}<span class="relative inline-block whitespace-nowrap pb-[10px] sm:static sm:inline sm:pb-0"><span class="relative z-10">{line}</span><svg class:list={[strokeClass, 'sm:hidden']} {...svg}><path d={top} /><path d={bottom} /></svg></span></>))}<svg class:list={[strokeClass, 'hidden sm:block']} {...svg}><path d={top} /><path d={bottom} /></svg></span>{parts.after}</>
+  ) : parts ? (
+    <>{parts.before}<span class="relative inline-block whitespace-nowrap pb-[10px]"><span class="relative z-10">{parts.match}</span><svg class={strokeClass} {...svg}><path d={top} /><path d={bottom} /></svg></span>{parts.after}</>
+  ) : (
+    text
+  )
+}

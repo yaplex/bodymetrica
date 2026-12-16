@@ -1,0 +1,55 @@
+---
+import HomeHero from "@/components/home/HomeHero.astro";
+import HeroPhone from "@/components/home/HeroPhone.astro";
+import ContactCta from "@/components/ui/ContactCta.astro";
+import FeatureCard from "@/components/ui/FeatureCard.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import { siteConfig } from "@/config";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const features = [
+	{
+		icon: "lucide:scale",
+		title: "Body weight",
+		text: "Add a weight reading in a few seconds and see every reading you have logged, newest first.",
+	},
+	{
+		icon: "lucide:heart-pulse",
+		title: "Blood pressure",
+		text: "Log systolic and diastolic pressure with the date and time, and keep the full history in one place.",
+	},
+	{
+		icon: "lucide:gift",
+		title: "Free to use",
+		text: "BodyMetrica started as a personal tool. It is free for anyone who wants to track the same numbers.",
+	},
+];
+---
+
+<BaseLayout
+	title="Free Weight and Blood Pressure Tracker"
+	description="BodyMetrica is a free web app for tracking your body weight and blood pressure. Log a reading in seconds and keep your full history in one place."
+	transparentHeader
+>
+	<HomeHero
+		eyebrow="Free weight and blood pressure tracker"
+		title="Track your weight and blood pressure"
+		highlight="blood pressure"
+		subtitle="Log your body weight and blood pressure readings and keep the history in one place. Free, in your browser."
+		primaryCTA={{ label: "Get started free", href: siteConfig.appUrl }}
+		secondaryCTA={{ label: "Sign in", href: siteConfig.appUrl }}
+	>
+		<HeroPhone />
+	</HomeHero>
+
+	<section class="py-16 lg:py-20 bg-background">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+			<SectionHeading eyebrow="What you can track" title="Two numbers that matter" />
+			<div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+				{features.map((f) => <FeatureCard icon={f.icon} title={f.title} text={f.text} />)}
+			</div>
+		</div>
+	</section>
+
+	<ContactCta />
+</BaseLayout>

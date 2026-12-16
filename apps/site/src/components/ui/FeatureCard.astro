@@ -1,0 +1,28 @@
+---
+/**
+ * FeatureCard - Icon badge, Card title and muted text in a bordered card that isn't a link (Info card recipe)
+ *
+ * @example
+ * ```astro
+ * <FeatureCard icon="lucide:users" title="Client records" text="…" />
+ * ```
+ */
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  /** Lucide icon name, e.g. "lucide:users" */
+  icon: string;
+  title: string;
+  text: string;
+}
+
+const { icon, title, text } = Astro.props;
+---
+
+<div class="rounded-2xl border border-border bg-background p-7">
+  <span class="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+    <Icon name={icon} class="w-6 h-6" aria-hidden="true" />
+  </span>
+  <h3 class="mt-5 text-2xl font-medium leading-snug text-text">{title}</h3>
+  <p class="mt-2 text-text-muted leading-relaxed">{text}</p>
+</div>

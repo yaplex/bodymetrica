@@ -1,0 +1,37 @@
+---
+/**
+ * 404 page, built as dist/404.html. Azure SWA serves it for any unknown URL
+ * (responseOverrides in public/staticwebapp.config.json).
+ */
+import { Icon } from "astro-icon/components";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+	title="Page not found"
+	description="The page you are looking for does not exist or has moved."
+	noindex
+>
+	<section class="py-16 lg:py-20 bg-background">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+			<div class="max-w-2xl">
+				<p class="mb-3 text-[0.8125rem] font-medium uppercase tracking-[0.14em] text-primary">404</p>
+				<h1 class="text-4xl sm:text-5xl font-semibold leading-[1.1] tracking-[-0.03em] text-text text-balance">
+					Page not found
+				</h1>
+				<p class="mt-5 text-lg text-text-body leading-relaxed">
+					The page you are looking for does not exist or has moved. Try the home page.
+				</p>
+				<div class="mt-10 flex flex-col sm:flex-row items-center gap-4">
+					<a
+						href="/"
+						class="w-full sm:w-auto inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-btn px-6.5 py-3.75 text-base font-medium transition-[background-color,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary bg-primary text-white hover:bg-primary-dark"
+					>
+						<Icon name="lucide:house" class="w-5 h-5" aria-hidden="true" />
+						Home
+					</a>
+				</div>
+			</div>
+		</div>
+	</section>
+</BaseLayout>

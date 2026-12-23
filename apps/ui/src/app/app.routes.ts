@@ -3,6 +3,7 @@ import { authGuardFn } from '@auth0/auth0-angular';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { WeightLogComponent } from './weight/weight-log/weight-log.component';
 import { SettingsComponent } from './settings/settings.component';
+import { LoginErrorComponent } from './login-error/login-error.component';
 import { BloodPressureLogComponent } from './blood-pressure/blood-pressure-log/blood-pressure-log.component';
 import { AddNewWeightLogComponent } from './weight/add-new-weight-log/add-new-weight-log.component';
 import { AddNewBloodPressureLogComponent } from './blood-pressure/add-new-blood-pressure-log/add-new-blood-pressure-log.component';
@@ -32,5 +33,7 @@ export const routes: Routes = [
         component: SettingsComponent,
         canActivate: [authGuardFn],
     },
+    // Public: `errorPath` in the environment files. A guard here would restart a denied login forever.
+    { path: 'error', component: LoginErrorComponent },
     { path: '**', redirectTo: '' },
 ];

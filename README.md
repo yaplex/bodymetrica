@@ -70,7 +70,7 @@ apps/
 
 ## Running locally
 
-Prerequisites: .NET 11 SDK and Node.js 24 or later. For storage, use either an Azure Storage account or the [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite) emulator.
+Prerequisites: .NET 11 SDK and Node.js 24.15 or later (not 25). For storage, use either an Azure Storage account or the [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite) emulator.
 
 **API** (`https://localhost:7055`):
 

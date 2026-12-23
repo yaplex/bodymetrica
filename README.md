@@ -25,7 +25,7 @@ Users sign in, log weight and blood pressure readings, and review their history 
 | Website | Astro, Tailwind CSS v4, TypeScript (strict) |
 | Data | Azure Table Storage, reached through managed identity (no stored keys) |
 | Auth | Auth0 (OIDC / JWT bearer tokens) |
-| Hosting | Azure Container Apps (API), Azure API Management (gateway), Azure Static Web Apps (UI and website), Azure Container Registry |
+| Hosting | Azure Container Apps (API), Azure Static Web Apps (UI and website), Azure Container Registry |
 | CI/CD | GitHub Actions, deploying with GitHub OIDC federated credentials |
 | Tests | xUnit v3, Moq, AutoFixture, Vitest |
 
@@ -37,10 +37,7 @@ Browser
   └── app.bodymetrica.com ───── Static Web App (Angular SPA)
             │  Auth0 JWT
             ▼
-     Azure API Management  (/api, CORS policy)
-            │
-            ▼
-     Azure Container App  (ASP.NET Core API, Docker image from ACR)
+     api.bodymetrica.com ────── Azure Container App (ASP.NET Core API, Docker image from ACR)
             │  managed identity
             ▼
      Azure Table Storage

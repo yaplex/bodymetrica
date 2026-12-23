@@ -7,11 +7,12 @@ public static class WebAppConfiguration
 {
     public static void ConfigureWebApp(this WebApplication app )
     {
+        app.UseForwardedHeaders();
 
         app.MapHealthChecks("/healthcheck", new HealthCheckOptions()
         {
             ResponseWriter = HealthCheck.WriteResponse
-        });
+        }).DisableRateLimiting();
 
         app.UseSwagger();
         app.UseSwaggerUI();
@@ -19,7 +20,9 @@ public static class WebAppConfiguration
         app.UseCors();
         app.UseHttpsRedirection();
 
+        // After CORS, so the browser can read a 429; after authentication, so limits are per user.
         app.UseAuthentication();
+        app.UseRateLimiter();
         app.UseAuthorization();
 
         app.MapControllers();

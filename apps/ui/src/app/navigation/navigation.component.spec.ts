@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { AuthService } from '@auth0/auth0-angular';
@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 import { routes } from '../app.routes';
 import { NavigationComponent } from './navigation.component';
 
-@Component({ template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager, template: '' })
 class EmptyPageComponent {}
 
 describe('NavigationComponent', () => {

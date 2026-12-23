@@ -22,6 +22,7 @@ function notInFuture(group: AbstractControl): ValidationErrors | null {
     selector: 'app-when-fields',
     imports: [ReactiveFormsModule],
     host: { class: 'block' },
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
       <div class="flex gap-3" [formGroup]="form()">
         <div class="min-w-0 flex-1">

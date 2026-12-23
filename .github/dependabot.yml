@@ -43,3 +43,50 @@ updates:
     groups:
       dotnet-images:
         patterns: ["dotnet/*"]
+
+  - package-ecosystem: npm
+    directory: /apps/ui
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    ignore:
+      # Angular majors need `ng update` migrations, not just a version bump.
+      - dependency-name: "@angular/*"
+        update-types: ["version-update:semver-major"]
+      # Each Angular version supports one TypeScript minor; move TypeScript together with Angular.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+    groups:
+      # Angular packages pin each other's exact version, so they must move together.
+      angular:
+        patterns: ["@angular/*"]
+      tailwind:
+        patterns: ["tailwindcss", "@tailwindcss/*"]
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
+
+  - package-ecosystem: npm
+    directory: /apps/site
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      astro:
+        patterns: ["astro", "astro-icon", "@astrojs/*"]
+      tailwind:
+        patterns: ["tailwindcss", "@tailwindcss/*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]

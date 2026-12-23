@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BloodPressureLog } from './blood-pressure-log.model';
+import { BloodPressureLog, NewBloodPressureLog } from './blood-pressure-log.model';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { config } from 'src/environments/environment'
@@ -15,7 +15,7 @@ export class BloodPressureService {
     return this.http.get<BloodPressureLog[]>(`${config.apiUri}/BloodPressureLog`);
   }
 
-  addNewRecord(weightLog: BloodPressureLog): Observable<BloodPressureLog> {
-    return this.http.post<BloodPressureLog>(`${config.apiUri}/BloodPressureLog`, weightLog);
+  addNewRecord(log: NewBloodPressureLog): Observable<unknown> {
+    return this.http.post(`${config.apiUri}/BloodPressureLog`, log);
   }
 }

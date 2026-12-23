@@ -1,0 +1,73 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { config } from 'src/environments/environment';
+import { WeightStore } from '../weight.store';
+import { AddNewWeightLogComponent } from './add-new-weight-log.component';
+
+describe('AddNewWeightLogComponent', () => {
+  const url = `${config.apiUri}/WeightLog`;
+  let fixture: ComponentFixture<AddNewWeightLogComponent>;
+  let page: HTMLElement;
+  let http: HttpTestingController;
+  let navigate: jasmine.Spy;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      imports: [AddNewWeightLogComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
+    });
+    http = TestBed.inject(HttpTestingController);
+    navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    TestBed.inject(WeightStore).load();
+    http.expectOne(`${config.apiUri}/UserProfile`).flush({ name: 'Sam', weightUnits: 'kg' });
+    http.expectOne(url).flush([{ id: '1', weight: 65, recordDate: '2026-12-22T07:10:00Z' }]);
+
+    fixture = TestBed.createComponent(AddNewWeightLogComponent);
+    page = fixture.nativeElement;
+    await fixture.whenStable();
+    fixture.detectChanges();
+  });
+
+  const input = () => page.querySelector<HTMLInputElement>('#weight')!;
+  const submit = () => {
+    page.querySelector('form')!.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+  };
+
+  it('starts at the last reading and steps by 0.1', () => {
+    expect(input().value).toBe('65.0');
+    page.querySelector<HTMLButtonElement>('[aria-label="Increase by 0.1 kg"]')!.click();
+    expect(input().value).toBe('65.1');
+  });
+
+  it('does not open with the close button focused', () => {
+    expect(document.activeElement?.id).toBe('add-reading-title');
+  });
+
+  it('saves, then goes back to the weight page', () => {
+    submit();
+    const request = http.expectOne({ method: 'POST', url });
+    expect(request.request.body.weight).toBe(65);
+    request.flush(null);
+    expect(navigate).toHaveBeenCalledWith(['/weight']);
+  });
+
+  it('keeps the form usable and shows a message when saving fails', () => {
+    submit();
+    http.expectOne({ method: 'POST', url }).flush(null, { status: 500, statusText: 'Error' });
+    fixture.detectChanges();
+    expect(page.querySelector('[role=alert]')?.textContent).toContain('was not saved');
+    expect(page.querySelector<HTMLButtonElement>('[type=submit]')!.disabled).toBeFalse();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('does not send an invalid weight', () => {
+    input().value = 'abc';
+    input().dispatchEvent(new Event('input'));
+    submit();
+    http.expectNone({ method: 'POST', url });
+    expect(page.textContent).toContain('Enter a weight above 0');
+  });
+});

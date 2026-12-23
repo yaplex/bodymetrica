@@ -1,0 +1,25 @@
+<dialog #dialog aria-labelledby="add-menu-title" (click)="onClick($event)"
+  [style.--menu-top.px]="position().top" [style.--menu-right.px]="position().right"
+  class="mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-xl rounded-t-[20px] bg-white text-ink backdrop:bg-ink/50
+         lg:mt-(--menu-top) lg:mr-(--menu-right) lg:ml-auto lg:w-90 lg:rounded-panel lg:shadow-xl lg:shadow-ink/15 lg:backdrop:bg-transparent">
+  <div class="p-3 pb-[calc(1rem+env(safe-area-inset-bottom))] lg:p-2">
+    <header class="flex items-center justify-between py-1 pr-1 pl-3 lg:sr-only">
+      <h2 id="add-menu-title" tabindex="-1" autofocus class="text-xl font-medium outline-none">Add reading</h2>
+      <button type="button" aria-label="Close" (click)="close()"
+        class="flex size-11 items-center justify-center rounded-btn text-ink-body hover:bg-surface lg:hidden">
+        <app-icon name="close" class="size-6" />
+      </button>
+    </header>
+    <ul class="flex flex-wrap gap-2.5 px-3 pt-2 pb-3 lg:gap-2 lg:p-2">
+      @for (type of types; track type.link) {
+        <li>
+          <a [routerLink]="type.link"
+            class="flex min-h-12 items-center gap-2 rounded-full border border-field pr-5 pl-4 font-medium text-ink
+                   hover:border-primary hover:bg-surface hover:text-primary active:bg-surface lg:min-h-11 lg:pr-4 lg:pl-3">
+            <app-icon [name]="type.icon" class="size-5 text-primary" />{{ type.label }}
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+</dialog>

@@ -1,0 +1,38 @@
+<div (mouseleave)="selected.set(null)" (focusout)="selected.set(null)">
+  <div class="relative ml-9 h-36 sm:h-56">
+    @for (tick of ticks(); track tick.value) {
+      <div class="absolute inset-x-0 border-t border-line" [style.top.%]="tick.y">
+        <span class="absolute right-full -top-[9px] mr-2.5 text-[13px] leading-[18px] text-ink-muted">{{ tick.value }}</span>
+      </div>
+    }
+
+    @if (line(); as linePoints) {
+      <svg class="absolute inset-0 size-full text-primary" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polyline [attr.points]="linePoints" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+      </svg>
+    }
+
+    @for (mark of marks(); track $index) {
+      @if (mark.height === null) {
+        <span class="absolute -translate-1/2 rounded-full border-2 border-white bg-primary"
+          [class]="mark.active ? 'size-4 ring-2 ring-primary' : 'size-[11px]'"
+          [style.left.%]="mark.x" [style.top.%]="mark.top"></span>
+      } @else {
+        <span class="absolute w-3 -translate-x-1/2 rounded-full" [class]="mark.active ? 'bg-pressure' : 'bg-pressure-light'"
+          [style.left.%]="mark.x" [style.top.%]="mark.top" [style.height.%]="mark.height"></span>
+      }
+    }
+
+    @for (mark of marks(); track $index) {
+      <button type="button" class="absolute inset-y-0" [attr.aria-label]="mark.label"
+        [style.left.%]="mark.left" [style.width.%]="mark.width"
+        (mouseenter)="selected.set($index)" (focus)="selected.set($index)" (click)="selected.set($index)"></button>
+    }
+  </div>
+  <div class="relative mt-2.5 ml-9 h-[18px] text-[13px] leading-[18px] text-ink-muted">
+    @for (label of dateLabels(); track label.index) {
+      <span class="absolute -translate-x-1/2 whitespace-nowrap" [style.left.%]="label.x">{{ label.text }}</span>
+    }
+  </div>
+</div>

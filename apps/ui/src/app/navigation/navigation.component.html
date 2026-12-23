@@ -1,31 +1,43 @@
-<nav class="navbar fixed-bottom navbar-light bg-light">
-    <div class="container-fluid">
-        <ul class="nav nav-justified w-100" role="tablist">
-            <!-- <li class="nav-item">
-                <a class="nav-link active" routerLink="/dashboard" [routerLinkActive]="['active']">
-                    <span><i class="fa-solid fa-house"></i></span>
-                </a>
-            </li> -->
-            <li class="nav-item">
-                <a class="nav-link active" routerLink="/weight" [routerLinkActive]="['active']">
-                    <span><i class="fa-solid fa-weight-scale"></i></span>
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link active" routerLink="/measurements" [routerLinkActive]="['active']">
-                    <span><i class="fa-solid fa-ruler"></i></span>
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link active" routerLink="/blood-pressure" [routerLinkActive]="['active']">
-                    <span><i class="fa-solid fa-heart-pulse"></i></span>
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link active" routerLink="/settings" [routerLinkActive]="['active']">
-                    <span><i class="fa-solid fa-user-gear"></i></span>
-                </a>
-            </li>
-        </ul>
+<aside class="sticky top-0 hidden h-dvh w-58 flex-col gap-8 overflow-y-auto bg-white px-4 pt-7 pb-5 lg:flex">
+  <a routerLink="/" class="flex items-center gap-2.5 px-3 text-xl font-semibold tracking-tight">
+    <img src="brand-mark.svg" alt="" width="32" height="32">
+    BodyMetrica
+  </a>
+  <nav aria-label="Main" class="flex flex-col gap-1">
+    @for (item of items; track item.path) {
+      <a [routerLink]="item.path" routerLinkActive="bg-surface !text-primary font-medium" [routerLinkActiveOptions]="item.path === '/' ? exactPath : { exact: false }" ariaCurrentWhenActive="page"
+        class="flex min-h-12 items-center gap-3 rounded-btn px-3 text-ink-body hover:bg-ground">
+        <app-icon [name]="item.icon" class="size-[22px]" />{{ item.label }}
+      </a>
+    }
+  </nav>
+  @if (user(); as user) {
+    <div class="mt-auto px-3 text-[15px] leading-[22px]">
+      <p class="truncate">{{ user.name }}</p>
+      @if (user.email && user.email !== user.name) {
+        <p class="truncate text-sm text-ink-muted">{{ user.email }}</p>
+      }
     </div>
+  }
+</aside>
+
+<nav aria-label="Main" class="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+  <div class="mx-auto flex h-20 max-w-xl items-center px-1.5">
+    @for (item of items; track item.path) {
+      @if ($index === 2) {
+        @if (addLink(); as link) {
+          <a [routerLink]="link" aria-label="Add reading" class="add-button"><app-icon name="plus" class="size-[26px]" /></a>
+        } @else {
+          <button #addButton type="button" aria-label="Add reading" aria-haspopup="dialog" (click)="menu.open(addButton)"
+            class="add-button"><app-icon name="plus" class="size-[26px]" /></button>
+        }
+      }
+      <a [routerLink]="item.path" routerLinkActive="!text-primary font-medium" [routerLinkActiveOptions]="item.path === '/' ? exactPath : { exact: false }" ariaCurrentWhenActive="page"
+        class="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[13px] text-ink-muted">
+        <app-icon [name]="item.icon" class="size-6" />{{ item.shortLabel ?? item.label }}
+      </a>
+    }
+  </div>
 </nav>
+
+<app-add-reading-menu #menu />

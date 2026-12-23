@@ -1,66 +1,44 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
-import { WeightLogService } from '../weight-log.service';
-import { WeightLog } from './weight-log.model';
-import { DatePipe, DecimalPipe, NgFor } from '@angular/common';
-import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
-import { SpinnerComponent } from 'src/app/shared/spinner/spinner.component';
-import { PersistenceService } from 'src/app/shared/services/persistence.service';
-import { WeightConvertor } from '../weight-convertor.model';
-import { UserProfile } from 'src/app/shared/models/user-profile.model';
-import { UserProfileService } from 'src/app/settings/user-profile.service';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { EmptyStateComponent } from 'src/app/shared/feedback/empty-state.component';
+import { ListStatusComponent } from 'src/app/shared/feedback/list-status.component';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
+import { formatDay } from 'src/app/shared/reading-dates';
+import { WeightTrendComponent } from '../weight-trend.component';
+import { WeightStore } from '../weight.store';
+
+/** Difference between two weights as shown, so it always matches the rounded values on screen. */
+function difference(a: number, b: number): number {
+  return (Math.round(a * 10) - Math.round(b * 10)) / 10;
+}
 
 @Component({
     selector: 'app-weight-log',
-    imports: [NgFor, MatCardModule, DatePipe, MatIconModule, MatButtonModule, RouterLink, SpinnerComponent, DecimalPipe],
+    imports: [DatePipe, DecimalPipe, RouterLink, RouterOutlet, IconComponent, ListStatusComponent, EmptyStateComponent, WeightTrendComponent],
     templateUrl: './weight-log.component.html',
-    styleUrl: './weight-log.component.scss'
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class WeightLogComponent implements AfterViewInit, OnInit {
+export class WeightLogComponent {
+  protected readonly store = inject(WeightStore);
+  protected readonly formatDay = formatDay;
 
-  @ViewChild(SpinnerComponent) spinner!: SpinnerComponent;
+  protected readonly rows = computed(() => this.store.readings().map((reading, i, all) => ({
+    ...reading, change: i + 1 < all.length ? difference(reading.weight, all[i + 1].weight) : null
+  })));
 
-  weightLogs: WeightLog[] = [];
-  userProfile: UserProfile = new UserProfile();
-
-  constructor(private weightLogService: WeightLogService, private storage: PersistenceService, private userProfileService: UserProfileService) { }
-  ngOnInit(): void {
-    this.userProfile = this.storage.loadUserProfile();
-
-    if (null == this.userProfile) {
-      this.userProfileService.getUserProfile().subscribe({
-        next: (userProfile) => {
-          this.userProfile = userProfile;
-          this.storage.saveUserProfile(userProfile);
-        },
-        error: (error) => {
-          console.error(error);
-        },
-        complete: () => {
-        }
-      });
+  /** Change from the oldest to the latest reading shown. */
+  protected readonly total = computed(() => {
+    const readings = this.store.readings();
+    if (readings.length < 2) {
+      return null;
     }
+    const oldest = readings[readings.length - 1];
+    const change = difference(readings[0].weight, oldest.weight);
+    return { amount: Math.abs(change), direction: change < 0 ? 'less' : 'more', since: oldest.date };
+  });
+
+  constructor() {
+    this.store.load();
   }
-
-  ngAfterViewInit(): void {
-
-
-    this.spinner.show();
-
-    this.weightLogService.getRecentRecords().subscribe({
-      next: (res) => {
-        this.weightLogs = WeightConvertor.convertWeightLogArray(res, this.userProfile.weightUnits);
-      },
-      error: (error) => {
-        console.error(error);
-        this.spinner.hide();
-      },
-      complete: () => {
-        this.spinner.hide();
-      }
-    });
-  }
-
 }

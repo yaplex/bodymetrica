@@ -1,28 +1,59 @@
-<div class="container">
-    <div class="row">
-        <div class="col-12 pt-5">
-            <mat-card appearance="outlined">
-                <mat-card-header>
-                    <mat-card-subtitle>October 25, 2024</mat-card-subtitle>
-                    <mat-card-title>Weight: <strong>95 kg</strong> </mat-card-title>
-                </mat-card-header>
-                <mat-card-content>
-                </mat-card-content>
-            </mat-card>
+<header class="mb-5 flex items-center justify-between gap-4 lg:mb-7">
+  <div>
+    <h1 class="page-title">Overview</h1>
+    <p class="text-[15px] leading-[22px] text-ink-muted">{{ today | date: 'EEEE, MMMM d' }}</p>
+  </div>
+  <button #addButton type="button" aria-haspopup="dialog" (click)="menu.open(addButton)" class="btn-primary max-lg:hidden">
+    <app-icon name="plus" class="size-5" />Add reading
+  </button>
+</header>
+<app-add-reading-menu #menu />
 
-        </div>
+<div class="grid gap-5 md:grid-cols-2 lg:gap-6">
+  <section class="panel" aria-labelledby="weight-title">
+    <div class="mb-3 flex items-center justify-between gap-3">
+      <h2 id="weight-title" class="panel-title">Weight</h2>
+      <a routerLink="/weight" class="flex min-h-11 items-center text-[15px] text-primary hover:underline">View history</a>
     </div>
-    <div class="row">
-        <div class="col-12 pt-2">
-            <mat-card appearance="outlined">
-                <mat-card-header>
-                    <mat-card-subtitle>October 25, 2024</mat-card-subtitle>
-                    <mat-card-title>Weight: <strong>95 kg</strong> </mat-card-title>
-                </mat-card-header>
-                <mat-card-content>
-                </mat-card-content>
-            </mat-card>
-    
-        </div>
+    @if (weight.status() !== 'ready') {
+      <app-list-status [status]="weight.status()" (retry)="weight.load()" />
+    } @else if (latestWeights().length) {
+      <app-weight-trend />
+      <ul class="mt-6 hidden sm:block">
+        @for (reading of latestWeights(); track reading.id) {
+          <li class="flex min-h-12 items-center justify-between border-line text-ink-body not-last:border-b">
+            {{ formatDay(reading.date) }}
+            <span class="font-medium text-ink tabular-nums">{{ reading.weight | number: '1.1-1' }} {{ weight.units() }}</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <app-empty-state title="No weight readings yet" action="Add weight" link="/weight/add" />
+    }
+  </section>
+
+  <section class="panel" aria-labelledby="pressure-title">
+    <div class="mb-3 flex items-center justify-between gap-3">
+      <h2 id="pressure-title" class="panel-title">Blood pressure</h2>
+      <a routerLink="/blood-pressure" class="flex min-h-11 items-center text-[15px] text-primary hover:underline">View history</a>
     </div>
+    @if (bloodPressure.status() !== 'ready') {
+      <app-list-status [status]="bloodPressure.status()" (retry)="bloodPressure.load()" />
+    } @else if (latestPressures().length) {
+      <app-blood-pressure-trend />
+      <ul class="mt-6 hidden sm:block">
+        @for (reading of latestPressures(); track reading.id) {
+          <li class="flex min-h-12 items-center justify-between border-line text-ink-body not-last:border-b">
+            {{ formatDay(reading.date) }}
+            <span class="tabular-nums">
+              <span class="font-medium text-ink">{{ reading.systolic }}/{{ reading.diastolic }}</span>
+              <span class="inline-block w-18 text-right text-ink-muted">{{ reading.pulse }} bpm</span>
+            </span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <app-empty-state title="No blood pressure readings yet" action="Add blood pressure" link="/blood-pressure/add" />
+    }
+  </section>
 </div>

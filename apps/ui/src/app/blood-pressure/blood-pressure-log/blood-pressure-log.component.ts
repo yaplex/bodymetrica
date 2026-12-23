@@ -1,41 +1,33 @@
-import { AfterViewInit, Component, ViewChild } from '@angular/core';
-import { BloodPressureService } from '../blood-pressure.service';
-import { BloodPressureLog } from '../blood-pressure-log.model';
-import { DatePipe, DecimalPipe, NgFor } from '@angular/common';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
-import { SpinnerComponent } from 'src/app/shared/spinner/spinner.component';
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { EmptyStateComponent } from 'src/app/shared/feedback/empty-state.component';
+import { ListStatusComponent } from 'src/app/shared/feedback/list-status.component';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
+import { formatDay } from 'src/app/shared/reading-dates';
+import { BloodPressureTrendComponent } from '../blood-pressure-trend.component';
+import { BloodPressureStore } from '../blood-pressure.store';
 
 @Component({
     selector: 'app-blood-pressure-log',
-    imports: [NgFor, MatCardModule, DatePipe, MatIconModule, MatButtonModule, RouterLink, SpinnerComponent],
+    imports: [DatePipe, RouterLink, RouterOutlet, IconComponent, ListStatusComponent, EmptyStateComponent, BloodPressureTrendComponent],
     templateUrl: './blood-pressure-log.component.html',
-    styleUrl: './blood-pressure-log.component.scss'
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class BloodPressureLogComponent implements AfterViewInit {
-  @ViewChild(SpinnerComponent) spinner!: SpinnerComponent;
-  bloodPressureLogs: BloodPressureLog[] = [];
+export class BloodPressureLogComponent {
+  protected readonly store = inject(BloodPressureStore);
+  protected readonly readings = this.store.readings;
+  protected readonly formatDay = formatDay;
 
-  constructor(private service: BloodPressureService) { }
-  ngAfterViewInit(): void {
-    this.spinner.show();
+  protected readonly average = computed(() => {
+    const readings = this.readings();
+    const mean = (pick: (r: typeof readings[number]) => number) =>
+      Math.round(readings.reduce((sum, r) => sum + pick(r), 0) / readings.length);
+    return readings.length < 2 ? null
+      : { systolic: mean(r => r.systolic), diastolic: mean(r => r.diastolic), pulse: mean(r => r.pulse) };
+  });
 
-    this.service.getRecentRecords().subscribe({
-      next: (data) => {
-        console.info(data);
-        this.bloodPressureLogs = data;
-      },
-      error: (error) => {
-        console.error(error);
-        this.spinner.hide();
-      },
-      complete: () => {
-        this.spinner.hide();
-      }
-    });
-
+  constructor() {
+    this.store.load();
   }
-
 }

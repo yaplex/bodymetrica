@@ -1,26 +1,54 @@
-<div class="container pt-3">
+<header class="mb-5 flex items-center justify-between gap-4 lg:mb-7">
+  <h1 class="page-title">Blood pressure</h1>
+  <a routerLink="/blood-pressure/add" class="btn-primary max-lg:hidden"><app-icon name="plus" class="size-5" />Add blood pressure</a>
+</header>
 
-    <div class="fab-floating">
-        <button mat-fab routerLink="/blood-pressure/add">
-            <mat-icon><i class="fa-solid fa-plus"></i></mat-icon>
-        </button>
-    </div>
+@if (store.status() !== 'ready') {
+  <section class="panel"><app-list-status [status]="store.status()" (retry)="store.load()" /></section>
+} @else if (readings().length) {
+  <div class="flex flex-col gap-5 lg:gap-7">
+    <section class="panel trend-wide" aria-label="Blood pressure trend">
+      <app-blood-pressure-trend>
+        @if (average(); as average) {
+          <p class="mt-3 text-ink-body lg:mt-7">
+            Average of {{ readings().length }} readings<br>
+            <strong class="font-medium text-ink">{{ average.systolic }}/{{ average.diastolic }} mmHg, {{ average.pulse }} bpm</strong>
+          </p>
+        }
+      </app-blood-pressure-trend>
+    </section>
 
-    <div class="row pb-2" *ngFor="let log of bloodPressureLogs">
-        <div class="col-12">
-            <mat-card appearance="outlined">
-                <mat-card-header>
-                    <mat-card-subtitle>{{log.recordDate | date:'MMM d, y, h:mm a'}}</mat-card-subtitle>
-                    <mat-card-title>
-                        {{log.systolic}}/{{log.diastolic}} <span class="pressure-units">mmHg </span> <span class="pulse ps-4">{{log.pulse}} <span class="pressure-units">BPM </span></span> </mat-card-title>
-                </mat-card-header>
-                <mat-card-content>
-                </mat-card-content>
-            </mat-card>
-        </div>
-    </div>
+    <section class="panel" aria-labelledby="readings-title">
+      <h2 id="readings-title" class="panel-title mb-4">Recent readings</h2>
+      <table class="readings" aria-labelledby="readings-title">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col" class="max-sm:hidden">Time</th>
+            <th scope="col" class="text-right">mmHg</th>
+            <th scope="col" class="text-right">Pulse</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (reading of readings(); track reading.id) {
+            <tr>
+              <th scope="row">
+                {{ formatDay(reading.date) }}
+                @if (reading.note) {
+                  <span class="block text-sm break-words text-ink-muted">{{ reading.note }}</span>
+                }
+              </th>
+              <td class="max-sm:hidden">{{ reading.date | date: 'h:mm a' }}</td>
+              <td class="value">{{ reading.systolic }}/{{ reading.diastolic }}</td>
+              <td class="text-right whitespace-nowrap">{{ reading.pulse }} bpm</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  </div>
+} @else {
+  <section class="panel"><app-empty-state title="No blood pressure readings yet" action="Add blood pressure" link="/blood-pressure/add" /></section>
+}
 
-
-</div>
-
-<app-spinner></app-spinner>
+<router-outlet />

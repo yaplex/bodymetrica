@@ -1,55 +1,54 @@
-import { AfterViewInit, Component, Inject, OnInit, ViewChild, ViewChildren, DOCUMENT } from '@angular/core';
-import { MatButtonToggleChange, MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatDivider } from '@angular/material/divider';
-import { MatIcon } from '@angular/material/icon';
-import { SpinnerComponent } from "../shared/spinner/spinner.component";
-import { UserProfileService } from './user-profile.service';
-import { PersistenceService } from '../shared/services/persistence.service';
-import { UserProfile } from '../shared/models/user-profile.model';
-import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
+import { ChangeDetectionStrategy, Component, DOCUMENT, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from '@auth0/auth0-angular';
 import { config } from '../../environments/environment';
-
+import { IconComponent } from '../shared/icon/icon.component';
+import { WeightUnits } from '../weight/weight-convertor.model';
+import { WeightUnitsStore } from './weight-units.store';
 
 @Component({
     selector: 'app-settings',
-    imports: [MatIcon, MatButtonToggleModule, SpinnerComponent, FormsModule, MatIcon, MatButtonModule],
+    imports: [IconComponent],
     templateUrl: './settings.component.html',
-    styleUrl: './settings.component.scss'
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class SettingsComponent implements AfterViewInit {
-  @ViewChild(SpinnerComponent) spinner!: SpinnerComponent;
-  userProfile: UserProfile = new UserProfile();
-  appVersion = config.appVersion;
-  constructor(private userProfileService: UserProfileService, private storage: PersistenceService, private auth: AuthService, @Inject(DOCUMENT) private doc: Document) { }
+export class SettingsComponent {
+  private readonly auth = inject(AuthService);
+  private readonly document = inject(DOCUMENT);
+  private readonly store = inject(WeightUnitsStore);
 
-  logout() {
-    this.auth.logout({ logoutParams: { returnTo: this.doc.location.origin } });
+  protected readonly user = toSignal(this.auth.user$);
+  protected readonly units = this.store.units;
+  protected readonly unitOptions: { value: WeightUnits; label: string }[] = [
+    { value: 'kg', label: 'Kilograms (kg)' },
+    { value: 'lb', label: 'Pounds (lb)' },
+  ];
+  protected readonly error = signal('');
+  protected readonly saving = signal(false);
+  protected readonly appVersion = config.appVersion;
+
+  constructor() {
+    this.store.load().subscribe({
+      error: () => this.error.set('Your settings could not be loaded. Check your connection and reload the page.')
+    });
   }
 
-  ngAfterViewInit(): void {
-    this.spinner.show();
-
-    this.userProfileService.getUserProfile().subscribe({
-      next: (userProfile) => {
-        this.userProfile = userProfile;
-        this.storage.saveUserProfile(userProfile);
-      },
-      error: (error) => {
-        console.error(error);
-        this.spinner.hide();
-      },
-      complete: () => {
-        this.spinner.hide();
+  protected updateUnits(units: WeightUnits): void {
+    if (units === this.units()) {
+      return;
+    }
+    this.error.set('');
+    this.saving.set(true);
+    this.store.update(units).subscribe({
+      next: () => this.saving.set(false),
+      error: () => {
+        this.saving.set(false);
+        this.error.set('Your units were not changed. Check your connection and try again.');
       }
     });
   }
 
-  updateWeightUnits(event: MatButtonToggleChange): void {
-    console.log(event);
-    this.userProfile.weightUnits = event.value;
-    this.storage.updateWith({ weightUnits: event.value });
-    this.userProfileService.updateWeightUnits({weightUnits: event.value}).subscribe({});    
+  protected logout(): void {
+    this.auth.logout({ logoutParams: { returnTo: this.document.location.origin } });
   }
 }

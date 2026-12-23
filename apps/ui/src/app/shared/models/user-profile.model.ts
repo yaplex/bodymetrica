@@ -1,11 +1,7 @@
-export class UserProfile{
-    id: number = 0;
-    firstName: string = "";
-    lastName: string = "";
-    name: string = "";
-    picture: string = "";
-    email: string = "";
-    emailVerified: boolean = false;
+import { WeightUnits } from 'src/app/weight/weight-convertor.model';
 
-    weightUnits: string = "kg";
+export interface UserProfile {
+    name: string | null;
+    /** Null until the user picks a unit in Settings */
+    weightUnits: WeightUnits | null;
 }

@@ -1,5 +1,13 @@
-export class WeightLog{
-    id: string = '';
-    weight: number = 0;
-    recordDate: Date = new Date();
+export interface NewWeightLog {
+    /** Always in kg */
+    weight: number;
+    recordDate: Date;
+}
+
+/** A saved reading as the API returns it. */
+export interface WeightLog {
+    id: string;
+    /** Always in kg */
+    weight: number;
+    recordDate: string;
 }

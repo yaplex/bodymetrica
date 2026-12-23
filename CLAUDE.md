@@ -101,7 +101,7 @@ GitHub issue titles use the same format as PR titles, without the issue id:
 - e.g. `feat(infra): deploy API to Azure Container Apps behind APIM`
 - e.g. `fix(weight): chart shows wrong units`
 - Do **not** use `[feature]` / `[bug]` style prefixes.
-- Add the area label `backend` (`apps/api/`) or `frontend` (`apps/ui/`) plus a type label (`enhancement`, `bug`, `refactor`, `chore`, ...).
+- Add the area label `backend` (`apps/api/`) or `frontend` (`apps/ui/`) plus a type label (`feature`, `bug`, `refactor`, `chore`, ...).
 
 ## Branch Naming
 

@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -13,7 +13,7 @@ describe('BloodPressureLogComponent', () => {
   function show(...readings: [systolic: number, diastolic: number, category?: string][]): void {
     TestBed.configureTestingModule({
       imports: [BloodPressureLogComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), provideRouter([])]
     });
     fixture = TestBed.createComponent(BloodPressureLogComponent);
     fixture.detectChanges();

@@ -19,7 +19,7 @@ Users sign in, log weight and blood pressure readings, and review their history 
 | Area | Technology |
 | :--- | :--- |
 | API | .NET 11, ASP.NET Core, MediatR (CQRS), FluentValidation, FluentResults, Autofac, Serilog |
-| Frontend | Angular 20, Angular Material, Bootstrap 5, TypeScript |
+| Frontend | Angular 22, Tailwind CSS v4, TypeScript |
 | Website | Astro, Tailwind CSS v4, TypeScript (strict) |
 | Data | Azure Table Storage, reached through managed identity (no stored keys) |
 | Auth | Auth0 (OIDC / JWT bearer tokens) |
@@ -70,7 +70,7 @@ apps/
 
 ## Running locally
 
-Prerequisites: .NET 11 SDK and Node.js. For storage, use either an Azure Storage account or the [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite) emulator.
+Prerequisites: .NET 11 SDK and Node.js 24 or later. For storage, use either an Azure Storage account or the [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite) emulator.
 
 **API** (`https://localhost:7055`):
 

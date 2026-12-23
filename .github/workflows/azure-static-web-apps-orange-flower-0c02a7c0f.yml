@@ -22,8 +22,33 @@ permissions:
   contents: read
 
 jobs:
+  # Dependabot PRs get no repository secrets and a read-only token, so they can't deploy a preview.
+  # They get this build check instead; the two deploy jobs below skip them.
+  dependabot_build_job:
+    if: github.event_name == 'pull_request' && github.event.action != 'closed' && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    name: Dependabot Build Check
+    defaults:
+      run:
+        working-directory: apps/site
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+          cache: npm
+          cache-dependency-path: apps/site/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
   build_and_deploy_job:
-    if: github.event_name != 'pull_request' || github.event.action != 'closed'
+    if: github.event_name != 'pull_request' || (github.event.action != 'closed' && github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-latest
     name: Build and Deploy Job
     concurrency:
@@ -81,7 +106,7 @@ jobs:
             }
 
   close_pull_request_job:
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     name: Close Pull Request Job
     permissions:

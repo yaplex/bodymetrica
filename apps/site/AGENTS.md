@@ -16,7 +16,7 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 
 Run `npm run build` after every change. A clean build is the minimum check: it validates image imports and TypeScript in `.astro` files.
 
-The site lives in `apps/site/` of the BodyMetrica monorepo; the repository-wide rules in the root `CLAUDE.md` apply too. Every pull request that touches `apps/site/**` gets an Azure Static Web Apps preview environment; the workflow posts its URL as a PR comment.
+The site lives in `apps/site/` of the BodyMetrica monorepo; the repository-wide rules in the root `CLAUDE.md` apply too. Every pull request that touches `apps/site/**` gets an Azure Static Web Apps preview environment; the workflow posts its URL as a PR comment. Dependabot PRs only get a build check.
 
 ### Git workflow
 

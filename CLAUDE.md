@@ -66,7 +66,7 @@ Controllers use `[Route("[controller]")]` — **no `/api/` prefix**. The Contain
 
 - App routes: `/WeightLog`, `/BloodPressureLog`, `/UserProfile` — public URLs: `https://api.bodymetrica.com/WeightLog` etc.
 - `GET /healthcheck` is anonymous; every other endpoint requires an Auth0 JWT.
-- Rate limiting is in the app (`Bootstrap/RateLimiting.cs`, settings in `RateLimiting`): a fixed window per Auth0 user, or per client IP without a valid token; over the limit returns 429 with `Retry-After`. Counters are in memory, so each replica counts separately. `/healthcheck` is exempt.
+- Rate limiting is in the app (`Bootstrap/RateLimiting.cs`, settings in `RateLimiting`): a fixed 60-second window, 100 requests per Auth0 user (`AuthenticatedPermitLimit`), or 20 per client IP without a valid token (`AnonymousPermitLimit`); over the limit returns 429 with `Retry-After`. Counters are in memory, so each replica counts separately. `/healthcheck` is exempt.
 - CORS is handled by the app: allowed origins are in `Cors:AllowedOrigins` (`https://app.bodymetrica.com` in `appsettings.json`, the local UI in `appsettings.Development.json`). A new origin must be added there.
 
 ### Environment / Configuration

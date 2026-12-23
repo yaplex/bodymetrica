@@ -8,7 +8,8 @@ public static class RateLimiting
     public static void AddRateLimiting(this WebApplicationBuilder builder)
     {
         var section = builder.Configuration.GetSection("RateLimiting");
-        var permitLimit = section.GetValue("PermitLimit", 100);
+        var authenticatedPermitLimit = section.GetValue("AuthenticatedPermitLimit", 100);
+        var anonymousPermitLimit = section.GetValue("AnonymousPermitLimit", 20);
         var window = TimeSpan.FromSeconds(section.GetValue("WindowSeconds", 60));
 
         builder.Services.AddRateLimiter(options =>
@@ -22,16 +23,18 @@ public static class RateLimiting
                 return ValueTask.CompletedTask;
             };
 
+            // Per user when the token is valid, so people behind one IP don't share a limit.
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-                RateLimitPartition.GetFixedWindowLimiter(GetPartitionKey(context), _ =>
-                    new FixedWindowRateLimiterOptions { PermitLimit = permitLimit, Window = window }));
+            {
+                var userId = context.User.FindFirst("sub")?.Value;
+                return userId != null
+                    ? CreatePartition($"user:{userId}", authenticatedPermitLimit, window)
+                    : CreatePartition($"ip:{context.Connection.RemoteIpAddress}", anonymousPermitLimit, window);
+            });
         });
     }
 
-    // Per user when the token is valid, so people behind one IP don't share a limit.
-    private static string GetPartitionKey(HttpContext context)
-    {
-        var userId = context.User.FindFirst("sub")?.Value;
-        return userId != null ? $"user:{userId}" : $"ip:{context.Connection.RemoteIpAddress}";
-    }
+    private static RateLimitPartition<string> CreatePartition(string key, int permitLimit, TimeSpan window) =>
+        RateLimitPartition.GetFixedWindowLimiter(key, _ =>
+            new FixedWindowRateLimiterOptions { PermitLimit = permitLimit, Window = window });
 }

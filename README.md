@@ -10,6 +10,8 @@ A free web app for tracking body weight and blood pressure, built and run end to
 [![Site deploy](https://github.com/yaplex/bodymetrica/actions/workflows/azure-static-web-apps-orange-flower-0c02a7c0f.yml/badge.svg)](https://github.com/yaplex/bodymetrica/actions/workflows/azure-static-web-apps-orange-flower-0c02a7c0f.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+![The BodyMetrica overview page on a computer and on a phone, with weight and blood pressure charts (sample data)](docs/images/app-screenshots.png)
+
 ## What it does
 
 Users sign in, log weight and blood pressure readings, and review their history over time. Weight can be shown in either unit system, set per user.
@@ -70,7 +72,7 @@ apps/
 
 ## Running locally
 
-Prerequisites: .NET 11 SDK and Node.js 24 or later. For storage, use either an Azure Storage account or the [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite) emulator.
+Prerequisites: .NET 11 SDK and Node.js 24.15 or later (not 25). For storage, use either an Azure Storage account or the [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite) emulator.
 
 **API** (`https://localhost:7055`):
 

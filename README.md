@@ -25,7 +25,7 @@ Users sign in, log weight and blood pressure readings, and review their history 
 | Auth | Auth0 (OIDC / JWT bearer tokens) |
 | Hosting | Azure Container Apps (API), Azure API Management (gateway), Azure Static Web Apps (UI and website), Azure Container Registry |
 | CI/CD | GitHub Actions, deploying with GitHub OIDC federated credentials |
-| Tests | xUnit v3, Moq, AutoFixture, Karma/Jasmine |
+| Tests | xUnit v3, Moq, AutoFixture, Vitest |
 
 ## Architecture
 

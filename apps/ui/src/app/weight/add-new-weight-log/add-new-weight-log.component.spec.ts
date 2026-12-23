@@ -2,6 +2,7 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import type { Mock } from 'vitest';
 import { config } from 'src/environments/environment';
 import { WeightStore } from '../weight.store';
 import { AddNewWeightLogComponent } from './add-new-weight-log.component';
@@ -11,7 +12,7 @@ describe('AddNewWeightLogComponent', () => {
   let fixture: ComponentFixture<AddNewWeightLogComponent>;
   let page: HTMLElement;
   let http: HttpTestingController;
-  let navigate: jasmine.Spy;
+  let navigate: Mock;
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
@@ -19,7 +20,7 @@ describe('AddNewWeightLogComponent', () => {
       providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), provideRouter([])]
     });
     http = TestBed.inject(HttpTestingController);
-    navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     TestBed.inject(WeightStore).load();
     http.expectOne(`${config.apiUri}/UserProfile`).flush({ name: 'Sam', weightUnits: 'kg' });
     http.expectOne(url).flush([{ id: '1', weight: 65, recordDate: '2026-12-22T07:10:00Z' }]);
@@ -59,7 +60,7 @@ describe('AddNewWeightLogComponent', () => {
     http.expectOne({ method: 'POST', url }).flush(null, { status: 500, statusText: 'Error' });
     fixture.detectChanges();
     expect(page.querySelector('[role=alert]')?.textContent).toContain('was not saved');
-    expect(page.querySelector<HTMLButtonElement>('[type=submit]')!.disabled).toBeFalse();
+    expect(page.querySelector<HTMLButtonElement>('[type=submit]')!.disabled).toBe(false);
     expect(navigate).not.toHaveBeenCalled();
   });
 

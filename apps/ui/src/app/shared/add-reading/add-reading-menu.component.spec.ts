@@ -22,7 +22,7 @@ describe('AddReadingMenuComponent', () => {
   });
 
   it('lists the types by name only', () => {
-    expect(dialog.open).toBeTrue();
+    expect(dialog.open).toBe(true);
     expect(Array.from(dialog.querySelectorAll('li'), li => li.textContent!.trim())).toEqual(['Weight', 'Blood pressure']);
   });
 
@@ -30,11 +30,11 @@ describe('AddReadingMenuComponent', () => {
     dialog.querySelectorAll('a')[1].click();
     await fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/blood-pressure/add');
-    expect(dialog.open).toBeFalse();
+    expect(dialog.open).toBe(false);
   });
 
   it('closes on a click outside', () => {
     dialog.click();
-    expect(dialog.open).toBeFalse();
+    expect(dialog.open).toBe(false);
   });
 });

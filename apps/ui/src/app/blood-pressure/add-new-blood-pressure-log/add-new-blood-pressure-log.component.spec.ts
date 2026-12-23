@@ -81,7 +81,7 @@ describe('AddNewBloodPressureLogComponent', () => {
   it('sends the reading as numbers', () => {
     submit({ systolic: '118', diastolic: '76', pulse: '64', note: ' after a walk ' });
     expect(http.expectOne({ method: 'POST', url }).request.body)
-      .toEqual(jasmine.objectContaining({ systolic: 118, diastolic: 76, pulse: 64, note: 'after a walk' }));
+      .toEqual(expect.objectContaining({ systolic: 118, diastolic: 76, pulse: 64, note: 'after a walk' }));
   });
 
   it('rejects swapped numbers', () => {

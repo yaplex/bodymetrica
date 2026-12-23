@@ -1,9 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { config } from 'src/environments/environment'
-import { WeightLog } from './weight-log/weight-log.model';
+import { NewWeightLog, WeightLog } from './weight-log/weight-log.model';
 import { Observable } from 'rxjs';
-import { PersistenceService } from '../shared/services/persistence.service';
 
 @Injectable({
   providedIn: 'root'
@@ -16,7 +15,7 @@ export class WeightLogService {
     return this.http.get<WeightLog[]>(`${config.apiUri}/WeightLog`);
   }
 
-  addNewRecord(weightLog: WeightLog): Observable<WeightLog> {
-    return this.http.post<WeightLog>(`${config.apiUri}/WeightLog`, weightLog);
+  addNewRecord(weightLog: NewWeightLog): Observable<unknown> {
+    return this.http.post(`${config.apiUri}/WeightLog`, weightLog);
   }
 }

@@ -1,30 +1,36 @@
-<div class="container px-3 py-3">
-    <div class="row">
-        <div class="col-8">
-            <h5>Settings</h5>
-        </div>
-        <div class="col-4">
-            <button mat-fab extended (click)="logout()" type="button">
-                <mat-icon><i class="fa-solid fa-door-open fa-large"></i></mat-icon>
-                Logout
-            </button>
-        </div>
+<h1 class="page-title mb-5 lg:mb-7">Settings</h1>
+
+<div class="flex flex-col gap-5 lg:gap-7">
+  <section class="panel">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 id="units-title" class="panel-title">Weight units</h2>
+        <p class="text-[15px] leading-[22px] text-ink-muted">Your saved readings are converted.</p>
+      </div>
+      <div role="group" aria-labelledby="units-title" class="flex gap-1 rounded-xl bg-track p-1">
+        @for (option of unitOptions; track option.value) {
+          <button type="button" [attr.aria-pressed]="units() === option.value" [disabled]="units() === null || saving()"
+            (click)="updateUnits(option.value)"
+            class="min-h-11 flex-1 rounded-[9px] px-3.5 text-[15px] whitespace-nowrap"
+            [class]="units() === option.value ? 'bg-white font-medium' : 'text-ink-body hover:text-ink'">{{ option.label }}</button>
+        }
+      </div>
     </div>
-    <div class="row pt-3">
-        <div class="col-12 pt-1">
-            <section>
-                <div class="settings-label h6">Weight Units</div>
-                <div class="settings-value">
-                    <mat-button-toggle-group name="weightUnits" [(ngModel)]="userProfile.weightUnits" (change)="updateWeightUnits($event)">
-                        <mat-button-toggle value="kg">Metric (kg)</mat-button-toggle>
-                        <mat-button-toggle value="lb">Imperial (lb)</mat-button-toggle>
-                    </mat-button-toggle-group>
-                </div>
-            </section>
-        </div>
+    <p aria-live="polite" class="field-error">{{ error() }}</p>
+  </section>
+
+  <section class="panel flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="min-w-0">
+      <h2 class="panel-title truncate">{{ user()?.name ?? 'Account' }}</h2>
+      @if (user()?.email && user()?.email !== user()?.name) {
+        <p class="truncate text-[15px] leading-[22px] text-ink-muted">{{ user()?.email }}</p>
+      }
     </div>
+    <button type="button" (click)="logout()"
+      class="flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-btn border border-field px-4.5 font-medium hover:bg-ground">
+      <app-icon name="sign-out" class="size-5" />Sign out
+    </button>
+  </section>
+
+  <p class="text-sm text-ink-muted">Version {{ appVersion }}</p>
 </div>
-
-<div class="app-version text-end text-muted">{{ appVersion }}</div>
-
-<app-spinner></app-spinner>

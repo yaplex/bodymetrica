@@ -1,0 +1,126 @@
+@import '@fontsource-variable/rubik';
+@import 'tailwindcss';
+
+/*
+ * Theme tokens. Shared with the marketing site (apps/site/src/styles/global.css):
+ * violet accent, blue-gray neutrals, Rubik.
+ */
+@theme static {
+  --font-sans: 'Rubik Variable', system-ui, sans-serif;
+
+  --color-primary: #7611a6;
+  --color-primary-dark: #5c0d82;
+  --color-focus: #4c11c6;
+
+  --color-ground: #f7f6fb;
+  --color-surface: #f6effc; /* soft violet: selected navigation, stepper buttons */
+  --color-track: #eeedf4; /* segmented controls */
+  --color-line: #e3e6ee;
+  --color-field: #858fb0; /* input borders, 3:1 on white */
+
+  --color-ink: #141925;
+  --color-ink-body: #3d4663;
+  --color-ink-muted: #505d84;
+
+  --color-pressure: #2b5fd9;
+  --color-pressure-light: #94aeec;
+
+  --color-error: #8f1d14;
+  --color-error-bg: #fdeeec;
+
+  --radius-btn: 10px;
+  --radius-panel: 16px;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-ground);
+    color: var(--color-ink);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-btn bg-primary px-5 font-medium text-white
+      hover:bg-primary-dark disabled:opacity-60;
+  }
+
+  /* Round add button in the bottom bar */
+  .add-button {
+    @apply mx-1.5 flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-white hover:bg-primary-dark;
+  }
+
+  .panel {
+    @apply min-w-0 rounded-panel bg-white p-5 sm:p-8;
+  }
+
+  .page-title {
+    @apply text-[26px] leading-8 font-medium tracking-tight lg:text-[32px] lg:leading-10;
+  }
+
+  .panel-title {
+    @apply text-lg leading-6 font-medium;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-[15px] leading-5 text-ink-body;
+  }
+
+  .field {
+    @apply h-13 w-full min-w-0 rounded-btn border border-field bg-white px-3.5 text-base;
+  }
+
+  .field-error {
+    @apply text-[15px] leading-[22px] text-error not-empty:mt-2;
+  }
+
+  /* Headline figure and chart: stacked by default, side by side in a .trend-wide panel */
+  .trend {
+    @apply flex flex-col gap-6;
+  }
+
+  .figure {
+    @apply text-6xl leading-none font-medium tracking-tight tabular-nums sm:text-[68px];
+  }
+
+  .trend-wide .trend {
+    @apply lg:flex-row lg:items-center lg:gap-12;
+  }
+
+  .trend-wide .trend-headline {
+    @apply lg:w-80 lg:shrink-0;
+  }
+
+  .trend-wide .trend-chart {
+    @apply lg:min-w-0 lg:flex-1;
+  }
+
+  .readings {
+    @apply w-full border-separate border-spacing-0 text-left text-base text-ink-body tabular-nums;
+  }
+
+  .readings :is(th, td) {
+    @apply border-b border-line py-3 pr-3 font-normal last:pr-0;
+  }
+
+  .readings thead th {
+    @apply pt-0 text-sm text-ink-muted;
+  }
+
+  .readings tbody tr:last-child :is(th, td) {
+    @apply border-b-0;
+  }
+
+  .readings .value {
+    @apply text-right font-medium text-ink;
+  }
+}

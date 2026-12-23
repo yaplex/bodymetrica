@@ -1,2 +1,10 @@
-<router-outlet />
-<app-navigation></app-navigation>
+<div class="min-h-dvh lg:flex">
+  @if (auth.isAuthenticated$ | async) {
+    <app-navigation />
+  }
+  <main class="min-w-0 flex-1 px-4 pt-5 pb-28 sm:px-8 lg:px-12 lg:pt-10 lg:pb-12">
+    <div class="mx-auto max-w-[1040px]">
+      <router-outlet />
+    </div>
+  </main>
+</div>

@@ -1,10 +1,15 @@
-import { Component } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { NavigationComponent } from "./navigation/navigation.component";
+import { AuthService } from '@auth0/auth0-angular';
+import { NavigationComponent } from './navigation/navigation.component';
+
 @Component({
     selector: 'app-root',
-    imports: [RouterOutlet, NavigationComponent],
-    templateUrl: './app.component.html'
+    imports: [AsyncPipe, RouterOutlet, NavigationComponent],
+    templateUrl: './app.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AppComponent {
+  protected readonly auth = inject(AuthService);
 }

@@ -1,25 +1,55 @@
-<div class="container pt-3">
+<header class="mb-5 flex items-center justify-between gap-4 lg:mb-7">
+  <h1 class="page-title">Weight</h1>
+  <a routerLink="/weight/add" class="btn-primary max-lg:hidden"><app-icon name="plus" class="size-5" />Add weight</a>
+</header>
 
-    <div class="fab-floating">
-        <button mat-fab routerLink="/weight/add">
-            <mat-icon><i class="fa-solid fa-plus"></i></mat-icon>
-        </button>
-    </div>
+@if (store.status() !== 'ready') {
+  <section class="panel"><app-list-status [status]="store.status()" (retry)="store.load()" /></section>
+} @else if (rows().length) {
+  <div class="flex flex-col gap-5 lg:gap-7">
+    <section class="panel trend-wide" aria-label="Weight trend">
+      <app-weight-trend>
+        @if (total(); as total) {
+          <p class="mt-3 text-ink-body lg:mt-7">
+            @if (total.amount) {
+              <strong class="font-medium text-ink">{{ total.amount | number: '1.1-1' }} {{ store.units() }} {{ total.direction }}</strong>
+              than on {{ total.since | date: 'MMM d' }}
+            } @else {
+              Same as on {{ total.since | date: 'MMM d' }}
+            }
+          </p>
+        }
+      </app-weight-trend>
+    </section>
 
-    <div class="row pb-2" *ngFor="let weight of weightLogs">
-        <div class="col-12">
-            <mat-card appearance="outlined">
-                <mat-card-header>
-                    <mat-card-subtitle>{{weight.recordDate | date:'MMM d, y, h:mm a'}}</mat-card-subtitle>
-                    <mat-card-title>{{weight.weight | number: '1.1-1'}} {{userProfile.weightUnits}} </mat-card-title>
-                </mat-card-header>
-                <mat-card-content>
-                </mat-card-content>
-            </mat-card>
-        </div>
-    </div>
+    <section class="panel" aria-labelledby="readings-title">
+      <h2 id="readings-title" class="panel-title mb-4">Recent readings</h2>
+      <table class="readings" aria-labelledby="readings-title">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col" class="max-sm:hidden">Time</th>
+            <th scope="col" class="text-right">Weight</th>
+            <th scope="col" class="text-right">Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.id) {
+            <tr>
+              <th scope="row">{{ formatDay(row.date) }}</th>
+              <td class="max-sm:hidden">{{ row.date | date: 'h:mm a' }}</td>
+              <td class="value">{{ row.weight | number: '1.1-1' }} {{ store.units() }}</td>
+              <td class="text-right">
+                @if (row.change !== null) { {{ row.change > 0 ? '+' : '' }}{{ row.change | number: '1.1-1' }} }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  </div>
+} @else {
+  <section class="panel"><app-empty-state title="No weight readings yet" action="Add weight" link="/weight/add" /></section>
+}
 
-
-</div>
-
-<app-spinner></app-spinner>
+<router-outlet />

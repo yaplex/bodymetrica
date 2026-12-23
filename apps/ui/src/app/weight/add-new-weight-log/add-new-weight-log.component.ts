@@ -1,68 +1,77 @@
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { provideNativeDateAdapter } from '@angular/material/core';
-import { MatDatepicker, MatDatepickerModule, MatDatepickerToggle } from '@angular/material/datepicker';
-import { MatFormField, MatFormFieldModule, MatHint, MatLabel } from '@angular/material/form-field';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { provideAnimations } from '@angular/platform-browser/animations';
-import { WeightLogService } from '../weight-log.service';
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { SpinnerComponent } from 'src/app/shared/spinner/spinner.component';
-import { PersistenceService } from 'src/app/shared/services/persistence.service';
-import { UserProfile } from 'src/app/shared/models/user-profile.model';
-import { WeightConvertor } from '../weight-convertor.model';
+import { AddReadingDialogComponent } from 'src/app/shared/add-reading/add-reading-dialog.component';
+import { ListStatusComponent } from 'src/app/shared/feedback/list-status.component';
+import { SaveBarComponent } from 'src/app/shared/forms/save-bar.component';
+import { WhenFieldsComponent, createWhenForm } from 'src/app/shared/forms/when-fields.component';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
+import { fromInputValues } from 'src/app/shared/reading-dates';
+import { WeightStore } from '../weight.store';
+
+/** Accepts a decimal point or a decimal comma. */
+function parseWeight(text: string): number {
+  return Number(text.trim().replace(',', '.'));
+}
 
 @Component({
     selector: 'app-add-new-weight-log',
-    imports: [MatFormField, MatLabel, MatFormFieldModule, MatInputModule, MatDatepickerModule, FormsModule,
-        ReactiveFormsModule, MatIcon, MatIconModule, MatButtonModule, SpinnerComponent],
-    providers: [provideNativeDateAdapter()],
+    imports: [ReactiveFormsModule, AddReadingDialogComponent, IconComponent, ListStatusComponent, WhenFieldsComponent, SaveBarComponent],
     templateUrl: './add-new-weight-log.component.html',
-    styleUrl: './add-new-weight-log.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AddNewWeightLogComponent implements OnInit {
-  @ViewChild(SpinnerComponent) spinner!: SpinnerComponent;
-  userProfile: UserProfile = new UserProfile();
+export class AddNewWeightLogComponent {
+  protected readonly store = inject(WeightStore);
+  private readonly router = inject(Router);
 
-  constructor(private fb: FormBuilder, private weightLogService: WeightLogService, private router: Router, private storage: PersistenceService) { }
-  ngOnInit(): void {
-    this.userProfile = this.storage.loadUserProfile();
+  protected readonly weight = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, c => parseWeight(c.value) > 0 ? null : { weight: true }]
+  });
+  protected readonly form = new FormGroup({ weight: this.weight });
+  protected readonly when = createWhenForm();
+  protected readonly saving = signal(false);
+  protected readonly failed = signal(false);
 
-    this.addWeightForm = this.fb.group({
-      weight: ['', [Validators.required, Validators.min(0)]],
-      recordDate: [new Date(), Validators.required]
+  constructor() {
+    // Start at the last reading once it has loaded, unless the user is already typing.
+    effect(() => {
+      const last = this.store.readings().at(0);
+      if (last && this.weight.pristine) {
+        this.weight.setValue(last.weight.toFixed(1));
+      }
     });
   }
-   
-  addWeightForm: FormGroup = new FormGroup('');
 
-  myFilter = (d: Date | null): boolean => {
-    const day = (d || new Date());
-    return day <= new Date();
-  };
+  protected step(amount: number): void {
+    const next = (parseWeight(this.weight.value) || 0) + amount;
+    this.weight.setValue(Math.max(next, 0).toFixed(1));
+    this.weight.markAsDirty();
+  }
 
-  onSubmit() {
-    if (this.addWeightForm.valid) {
-      this.spinner.show();
+  protected close(): void {
+    this.router.navigate(['/weight']);
+  }
 
-      console.log(this.addWeightForm.value);
-      this.addWeightForm.value.weight = WeightConvertor.convertNumber(this.addWeightForm.value.weight, this.userProfile.weightUnits);
-      this.weightLogService.addNewRecord(this.addWeightForm.value).subscribe({
-        next: (result) => {
-          this.addWeightForm.reset();
-          console.debug(result);
-        },
-        error: (err) => {
-          console.error(err);
-        },
-        complete: () => {
-          this.spinner.hide();
-          this.router.navigate(['/weight']);
-        }
-      });
+  protected save(): void {
+    this.weight.markAsTouched();
+    this.when.updateValueAndValidity();
+    if (this.weight.invalid || this.when.invalid || this.saving() || this.store.units() === null) {
+      return;
     }
+
+    const { date, time } = this.when.getRawValue();
+    this.saving.set(true);
+    this.failed.set(false);
+    this.store.add(parseWeight(this.weight.value), fromInputValues(date, time)).subscribe({
+      next: () => {
+        this.store.load();
+        this.close();
+      },
+      error: () => {
+        this.saving.set(false);
+        this.failed.set(true);
+      }
+    });
   }
 }

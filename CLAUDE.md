@@ -35,8 +35,8 @@ npm install
 npm start                 # dev server on http://bodymetrica.localhost:4220/
 npm run build             # development configuration (the angular.json default)
 npm run build:prod        # production configuration (environment.prod.ts) — what CI builds and deploys
-npm test                  # Karma, watch mode
-npm run test:ci           # single headless run, as in CI
+npm test                  # Vitest in jsdom, single run (no browser), as in CI
+npm run test:watch        # re-runs on changes, with coverage
 ```
 
 ### Marketing site (`apps/site/`)
@@ -84,7 +84,7 @@ Table Storage is configured with `ConnectionStrings:BodyMetricaStorage` (local d
 - **API:** `.github/workflows/api-docker-build-push2acr.yml` — on push to `main` touching `apps/api/**`, builds the Docker image, pushes it to ACR, and deploys it to Container App `bodymetrica-api`.
 - **Site:** `.github/workflows/azure-static-web-apps-orange-flower-0c02a7c0f.yml` — **keep this exact filename** (same SWA OIDC reason). On push to `main` touching `apps/site/**`, builds `apps/site` and deploys `dist/` to Static Web App `bodymetrica-com` (resource group `rg-web-prod`, custom domains `bodymetrica.com`, `www.bodymetrica.com`; DNS on Cloudflare). PRs touching `apps/site/**` get a preview environment, whose URL is posted as a PR comment and removed when the PR closes.
 - **Each app builds independently.** Every deploy workflow is path-filtered to its own app folder (plus its own workflow file), so a change to one app never deploys another, and a site-only change never runs the API or UI builds. Keep it that way when adding or editing workflows.
-- `.github/workflows/ci.yml` runs on pull requests only (not on push to `main`), and only when `apps/api/**`, `apps/ui/**` or `ci.yml` changes: the `api` job builds and tests the API, and the `ui` job runs `npm ci`, `npm run build:prod` and `npm run test:ci`. `pr-title-lint.yml` runs on every PR.
+- `.github/workflows/ci.yml` runs on pull requests only (not on push to `main`), and only when `apps/api/**`, `apps/ui/**` or `ci.yml` changes: the `api` job builds and tests the API, and the `ui` job runs `npm ci`, `npm run build:prod` and `npm test`. `pr-title-lint.yml` runs on every PR.
 - `apps/ui/public/staticwebapp.config.json` sets the SWA `navigationFallback` to `/index.html`, so Angular routes such as `/weight` don't 404 on refresh. Keep it when touching `public/`.
 - Azure resources live in resource group `rg-bodymetrica`, except the site's Static Web App `bodymetrica-com`, which is in `rg-web-prod`.
 

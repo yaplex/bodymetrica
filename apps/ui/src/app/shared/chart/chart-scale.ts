@@ -3,6 +3,8 @@ export interface ChartPoint {
   date: Date;
   high: number;
   low?: number;
+  /** CSS color of the bar. Without one, bars use the default blue. */
+  color?: string;
   /** Read by screen readers, e.g. "Tue, Dec 22: 65.0 kg" */
   label: string;
 }

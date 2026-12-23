@@ -1,3 +1,4 @@
+using BodyMetrica.Features.BloodPressure;
 using BodyMetrica.Features.BloodPressure.GetRecentBloodPressureLogs;
 using BodyMetrica.Features.Persistence;
 using BodyMetrica.Features.User.GetUserProfile;
@@ -35,6 +36,7 @@ public class DtoMappingTests
         Assert.Equal(120, dto.Systolic);
         Assert.Equal(80, dto.Diastolic);
         Assert.Equal(65, dto.Pulse);
+        Assert.Equal(BloodPressureCategory.HighStage1, dto.Category);
         Assert.Equal("morning", dto.Note);
         Assert.Equal(RecordDate, dto.RecordDate);
     }

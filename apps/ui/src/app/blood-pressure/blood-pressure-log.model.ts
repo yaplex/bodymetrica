@@ -1,3 +1,5 @@
+import { BloodPressureCategory } from './blood-pressure-category';
+
 export interface NewBloodPressureLog {
     systolic: number;
     diastolic: number;
@@ -14,4 +16,6 @@ export interface BloodPressureLog {
     pulse: number;
     note: string | null;
     recordDate: string;
+    /** Missing until the API version that classifies readings is deployed. */
+    category?: BloodPressureCategory;
 }

@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { LoadStatus } from '../shared/load-status';
+import { BloodPressureCategory } from './blood-pressure-category';
 import { BloodPressureLog, NewBloodPressureLog } from './blood-pressure-log.model';
 import { BloodPressureService } from './blood-pressure.service';
 
@@ -11,6 +12,7 @@ export interface BloodPressureReading {
   diastolic: number;
   pulse: number;
   note: string | null;
+  category?: BloodPressureCategory;
 }
 
 /** Recent blood pressure readings, newest first. */

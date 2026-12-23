@@ -23,23 +23,37 @@
       <table class="readings" aria-labelledby="readings-title">
         <thead>
           <tr>
-            <th scope="col">Date</th>
+            <th scope="col" [class.pl-4]="hasCategories()">Date</th>
             <th scope="col" class="max-sm:hidden">Time</th>
+            @if (hasCategories()) {
+              <th scope="col" class="max-sm:hidden">Category</th>
+            }
             <th scope="col" class="text-right">mmHg</th>
             <th scope="col" class="text-right">Pulse</th>
           </tr>
         </thead>
         <tbody>
-          @for (reading of readings(); track reading.id) {
+          @for (reading of rows(); track reading.id) {
             <tr>
-              <th scope="row">
+              <th scope="row" class="relative" [class.pl-4]="hasCategories()">
+                @if (reading.category; as category) {
+                  <span class="absolute inset-y-0 left-0 w-[5px]" [style.background-color]="category.color"></span>
+                }
                 {{ formatDay(reading.date) }}
                 @if (reading.note) {
                   <span class="block text-sm break-words text-ink-muted">{{ reading.note }}</span>
                 }
               </th>
               <td class="max-sm:hidden">{{ reading.date | date: 'h:mm a' }}</td>
-              <td class="value">{{ reading.systolic }}/{{ reading.diastolic }}</td>
+              @if (hasCategories()) {
+                <td class="max-sm:hidden">{{ reading.category?.label }}</td>
+              }
+              <td class="value">
+                {{ reading.systolic }}/{{ reading.diastolic }}
+                @if (reading.category; as category) {
+                  <span class="block text-sm font-normal text-ink-body sm:hidden">{{ category.label }}</span>
+                }
+              </td>
               <td class="text-right whitespace-nowrap">{{ reading.pulse }} bpm</td>
             </tr>
           }

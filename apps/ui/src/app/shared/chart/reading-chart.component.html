@@ -19,7 +19,8 @@
           [class]="mark.active ? 'size-4 ring-2 ring-primary' : 'size-[11px]'"
           [style.left.%]="mark.x" [style.top.%]="mark.top"></span>
       } @else {
-        <span class="absolute w-3 -translate-x-1/2 rounded-full" [class]="mark.active ? 'bg-pressure' : 'bg-pressure-light'"
+        <span class="absolute w-3 -translate-x-1/2 rounded-full" [class]="mark.color ? (mark.active ? 'outline-2 outline-offset-2 outline-ink' : '') : (mark.active ? 'bg-pressure' : 'bg-pressure-light')"
+          [style.background-color]="mark.color"
           [style.left.%]="mark.x" [style.top.%]="mark.top" [style.height.%]="mark.height"></span>
       }
     }

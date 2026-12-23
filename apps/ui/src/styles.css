@@ -24,6 +24,11 @@
 
   --color-pressure: #2b5fd9;
   --color-pressure-light: #94aeec;
+  /* Blood pressure categories: bars and dots only, never text */
+  --color-pressure-normal: #2e9e5b;
+  --color-pressure-elevated: #e0a800;
+  --color-pressure-high-1: #e8710a;
+  --color-pressure-high-2: #c62828;
 
   --color-error: #8f1d14;
   --color-error-bg: #fdeeec;

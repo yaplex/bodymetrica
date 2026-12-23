@@ -32,7 +32,7 @@ export class ReadingChartComponent {
       const top = this.y(p.high);
       return {
         x: x[i], top, height: p.low === undefined ? null : this.y(p.low) - top,
-        left, width: right - left, active: i === active, label: p.label
+        left, width: right - left, active: i === active, color: p.color, label: p.label
       };
     });
   });

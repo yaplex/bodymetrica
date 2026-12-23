@@ -10,7 +10,10 @@ A free web app for tracking body weight and blood pressure, built and run end to
 [![Site deploy](https://github.com/yaplex/bodymetrica/actions/workflows/azure-static-web-apps-orange-flower-0c02a7c0f.yml/badge.svg)](https://github.com/yaplex/bodymetrica/actions/workflows/azure-static-web-apps-orange-flower-0c02a7c0f.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-![BodyMetrica overview page with weight and blood pressure charts, showing sample data](docs/images/overview.png)
+<p>
+  <img src="docs/images/overview.png" width="73%" alt="Overview page on a computer, with weight and blood pressure charts (sample data)">
+  <img src="docs/images/overview-mobile.png" width="24.5%" alt="Overview page on a phone (sample data)">
+</p>
 
 ## What it does
 

@@ -1,6 +1,6 @@
 name: "✨ Feature Request"
-description: Propose a new feature or enhancement
-labels: [enhancement]
+description: Propose a new feature or improvement
+labels: [feature]
 assignees:
   - yaplex
 title: "feat(<scope>): "

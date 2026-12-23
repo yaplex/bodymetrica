@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
@@ -15,7 +16,8 @@ namespace BodyMetrica.UnitTests.Api;
 // Runs the real middleware pipeline in memory. No test reaches storage or Auth0.
 public sealed class ApiPipelineTests : IDisposable
 {
-    private const int PermitLimit = 3;
+    private const int AuthenticatedPermitLimit = 5;
+    private const int AnonymousPermitLimit = 3;
     private const string Issuer = "https://auth.bodymetrica.com/";
     private const string AppOrigin = "https://app.bodymetrica.com";
     private static readonly SymmetricSecurityKey SigningKey = new(new byte[32]);
@@ -29,7 +31,8 @@ public sealed class ApiPipelineTests : IDisposable
         {
             host.UseEnvironment("Production");
             host.UseSetting("ConnectionStrings:BodyMetricaStorage", "UseDevelopmentStorage=true");
-            host.UseSetting("RateLimiting:PermitLimit", PermitLimit.ToString());
+            host.UseSetting("RateLimiting:AuthenticatedPermitLimit", AuthenticatedPermitLimit.ToString());
+            host.UseSetting("RateLimiting:AnonymousPermitLimit", AnonymousPermitLimit.ToString());
             host.UseSetting("RateLimiting:WindowSeconds", "3600");
             host.ConfigureServices(services =>
                 services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
@@ -119,28 +122,54 @@ public sealed class ApiPipelineTests : IDisposable
     }
 
     [Fact]
+    public async Task InvalidToken_CountsTowardTheAnonymousLimit()
+    {
+        await UseUpLimit(ip: "203.0.113.1");
+
+        var invalidToken = await Send(HttpMethod.Get, "/WeightLog", ip: "203.0.113.1", token: "invalid");
+        var signedIn = await Send(HttpMethod.Get, "/unknown", ip: "203.0.113.1", user: "a");
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, invalidToken.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, signedIn.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("Microsoft.AspNetCore.Hosting.Diagnostics", false)]
+    [InlineData("BodyMetrica.Api", true)]
+    public void InformationLogs_AreOffForAspNetCoreOnly(string category, bool enabled)
+    {
+        var logger = _factory.Services.GetRequiredService<ILoggerFactory>().CreateLogger(category);
+
+        Assert.Equal(enabled, logger.IsEnabled(LogLevel.Information));
+        Assert.True(logger.IsEnabled(LogLevel.Warning));
+    }
+
+    [Fact]
     public async Task HealthCheck_IsAnonymousAndNotRateLimited()
     {
-        for (var i = 0; i < PermitLimit + 2; i++)
+        for (var i = 0; i < AuthenticatedPermitLimit + 2; i++)
             Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Get, "/healthcheck")).StatusCode);
     }
 
     private async Task UseUpLimit(string ip, string? user = null)
     {
-        for (var i = 0; i < PermitLimit; i++)
+        var permitLimit = user != null ? AuthenticatedPermitLimit : AnonymousPermitLimit;
+        for (var i = 0; i < permitLimit; i++)
             Assert.NotEqual(HttpStatusCode.TooManyRequests,
                 (await Send(HttpMethod.Get, "/unknown", ip, user)).StatusCode);
     }
 
     private Task<HttpResponseMessage> Send(HttpMethod method, string path, string ip = "203.0.113.1",
-        string? user = null, string? body = null)
+        string? user = null, string? body = null, string? token = null)
     {
         var request = new HttpRequestMessage(method, path);
         request.Headers.Add("Origin", AppOrigin);
         request.Headers.Add("X-Forwarded-For", ip);
         request.Headers.Add("X-Forwarded-Proto", "https");
         if (user != null)
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", CreateToken(user));
+            token = CreateToken(user);
+        if (token != null)
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         if (body != null)
             request.Content = new StringContent(body, Encoding.UTF8, "application/json");
 

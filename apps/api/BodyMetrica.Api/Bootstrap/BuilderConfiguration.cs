@@ -9,6 +9,7 @@ using BodyMetrica.Features.Persistence;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Serilog;
 
@@ -40,6 +41,8 @@ public static class BuilderConfiguration
         RequireAuthenticationForAllApiEndpoint(builder);
         ConfigureAuth0(builder);
         AddCorsForEndpoints(builder);
+        TrustIngressForwardedHeaders(builder);
+        builder.AddRateLimiting();
 
         AddFluentValidation(builder, assembliesToScan);
 
@@ -49,13 +52,29 @@ public static class BuilderConfiguration
 
     private static void AddCorsForEndpoints(WebApplicationBuilder builder)
     {
+        var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+
         builder.Services.AddCors(x =>
             x.AddDefaultPolicy(p =>
             {
+                p.WithOrigins(allowedOrigins);
                 p.AllowAnyHeader();
-                p.AllowAnyOrigin();
                 p.AllowAnyMethod();
+                p.SetPreflightMaxAge(TimeSpan.FromMinutes(10));
             }));
+    }
+
+    private static void TrustIngressForwardedHeaders(WebApplicationBuilder builder)
+    {
+        // The Container Apps ingress is the only way to reach the app and has no fixed IP, so accept
+        // the headers from any proxy. The default ForwardLimit of 1 uses only the entry the ingress
+        // appended, so a client can't choose its own IP by sending X-Forwarded-For.
+        builder.Services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.KnownIPNetworks.Clear();
+            options.KnownProxies.Clear();
+        });
     }
 
     private static void ConfigureAuth0(WebApplicationBuilder builder)

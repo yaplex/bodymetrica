@@ -62,19 +62,19 @@ BodyMetrica.UnitTests/  # xUnit + Moq tests
 
 ### API Routing
 
-Controllers use `[Route("[controller]")]` — **no `/api/` prefix** in the app. In production, traffic routes through Azure API Management (`bodymetrica.azure-api.net`), whose API `bodymetrica-api` is mounted at path `/api` and forwards to the Container App.
+Controllers use `[Route("[controller]")]` — **no `/api/` prefix**. The Container App serves the API directly at `https://api.bodymetrica.com` (custom domain with a managed certificate); there is no gateway in front of it.
 
-- App routes: `/WeightLog`, `/BloodPressureLog`, `/UserProfile` — public URLs: `https://bodymetrica.azure-api.net/api/WeightLog` etc.
+- App routes: `/WeightLog`, `/BloodPressureLog`, `/UserProfile` — public URLs: `https://api.bodymetrica.com/WeightLog` etc.
 - `GET /healthcheck` is anonymous; every other endpoint requires an Auth0 JWT.
-- APIM only forwards operations explicitly defined on `bodymetrica-api` (`/healthcheck` is not one). **Adding or renaming a controller route requires adding the matching APIM operation**, or APIM returns 404.
-- CORS for the browser is handled by an APIM `<cors>` policy (allowed origin `https://app.bodymetrica.com`); a new origin, method, or request header must be added there too. The app's own `AllowAnyOrigin` policy only matters when calling the API directly (local dev).
+- Rate limiting is in the app (`Bootstrap/RateLimiting.cs`, settings in `RateLimiting`): a fixed window per Auth0 user, or per client IP without a valid token; over the limit returns 429 with `Retry-After`. Counters are in memory, so each replica counts separately. `/healthcheck` is exempt.
+- CORS is handled by the app: allowed origins are in `Cors:AllowedOrigins` (`https://app.bodymetrica.com` in `appsettings.json`, the local UI in `appsettings.Development.json`). A new origin must be added there.
 
 ### Environment / Configuration
 
 Frontend config (`config` export):
 
 - Dev: `apps/ui/src/environments/environment.ts` — `apiUri` `https://localhost:7055`, `appVersion` `dev`
-- Prod: `apps/ui/src/environments/environment.prod.ts` (swapped in by the `production` build configuration) — `apiUri` `https://bodymetrica.azure-api.net/api`; `appVersion` is the literal token `__APP_VERSION__`, replaced by the deploy workflow with `yyyy.MM.dd-<sha7>` (the workflow fails if the token is missing — don't remove or rename it).
+- Prod: `apps/ui/src/environments/environment.prod.ts` (swapped in by the `production` build configuration) — `apiUri` `https://api.bodymetrica.com`; `appVersion` is the literal token `__APP_VERSION__`, replaced by the deploy workflow with `yyyy.MM.dd-<sha7>` (the workflow fails if the token is missing — don't remove or rename it).
 
 Table Storage is configured with `ConnectionStrings:BodyMetricaStorage` (local dev, via .NET User Secrets) or `TableStorage:ServiceUri` + `DefaultAzureCredential` (managed identity in Azure; in Development the managed-identity probe is skipped, so the VS / `az login` session is used). Never put secrets in `appsettings*.json`.
 
@@ -98,7 +98,7 @@ GitHub issue titles use the same format as PR titles, without the issue id:
 
 - types: `feat | fix | refactor | chore | docs | test`
 - scope: any lowercase word (letters, digits, hyphens) — e.g. `api`, `ui`, `weight`, `infra`
-- e.g. `feat(infra): deploy API to Azure Container Apps behind APIM`
+- e.g. `feat(infra): deploy API to Azure Container Apps`
 - e.g. `fix(weight): chart shows wrong units`
 - Do **not** use `[feature]` / `[bug]` style prefixes.
 - Add the area label `backend` (`apps/api/`) or `frontend` (`apps/ui/`) plus a type label (`feature`, `bug`, `refactor`, `chore`, ...).

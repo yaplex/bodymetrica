@@ -22,8 +22,9 @@ permissions:
   contents: read
 
 jobs:
-  # Dependabot PRs get no repository secrets and a read-only token, so they can't deploy a preview.
-  # They get this build check instead; the two deploy jobs below skip them.
+  # Only for PRs opened by Dependabot: checks that the site still builds, without deploying a preview.
+  # Deploying needs the Azure token from the repository secrets, and GitHub doesn't give those to
+  # Dependabot PRs. That is why the deploy and close jobs below skip Dependabot PRs.
   dependabot_build_job:
     if: github.event_name == 'pull_request' && github.event.action != 'closed' && github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest

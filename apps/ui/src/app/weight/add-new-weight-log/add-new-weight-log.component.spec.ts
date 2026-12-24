@@ -43,6 +43,20 @@ describe('AddNewWeightLogComponent', () => {
     expect(input().value).toBe('65.1');
   });
 
+  it('selects the number on the first tap only', () => {
+    const tap = () => {
+      input().dispatchEvent(new Event('pointerdown'));
+      input().focus();
+      input().setSelectionRange(1, 1);
+      input().click();
+    };
+    const selected = () => [input().selectionStart, input().selectionEnd];
+    tap();
+    expect(selected()).toEqual([0, 4]);
+    tap();
+    expect(selected()).toEqual([1, 1]);
+  });
+
   it('does not open with the close button focused', () => {
     expect(document.activeElement?.id).toBe('add-reading-title');
   });

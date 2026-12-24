@@ -3,7 +3,6 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 import { AddReadingDialogComponent } from 'src/app/shared/add-reading/add-reading-dialog.component';
 import { ListStatusComponent } from 'src/app/shared/feedback/list-status.component';
-import { SaveBarComponent } from 'src/app/shared/forms/save-bar.component';
 import { WhenFieldsComponent, createWhenForm } from 'src/app/shared/forms/when-fields.component';
 import { IconComponent } from 'src/app/shared/icon/icon.component';
 import { fromInputValues } from 'src/app/shared/reading-dates';
@@ -16,7 +15,7 @@ function parseWeight(text: string): number {
 
 @Component({
     selector: 'app-add-new-weight-log',
-    imports: [ReactiveFormsModule, AddReadingDialogComponent, IconComponent, ListStatusComponent, WhenFieldsComponent, SaveBarComponent],
+    imports: [ReactiveFormsModule, AddReadingDialogComponent, IconComponent, ListStatusComponent, WhenFieldsComponent],
     templateUrl: './add-new-weight-log.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush
 })

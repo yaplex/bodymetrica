@@ -1,5 +1,5 @@
-<app-add-reading-dialog heading="Add blood pressure" (closed)="close()">
-  <form class="flex flex-1 flex-col gap-5" novalidate [formGroup]="form" (ngSubmit)="save()">
+<app-add-reading-dialog heading="Add blood pressure" [saving]="saving()" [failed]="failed()" (closed)="close()">
+  <form id="add-reading-form" class="flex flex-col gap-5" novalidate [formGroup]="form" (ngSubmit)="save()">
     <div>
       <div class="flex gap-3">
         @for (field of fields; track field.name) {
@@ -27,7 +27,5 @@
       <label for="note" class="field-label">Note (optional)</label>
       <input id="note" type="text" maxlength="500" autocomplete="off" class="field" formControlName="note">
     </div>
-
-    <app-save-bar label="Save blood pressure" [saving]="saving()" [failed]="failed()" />
   </form>
 </app-add-reading-dialog>

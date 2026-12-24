@@ -9,8 +9,8 @@
             <app-icon name="minus" class="size-6" />
           </button>
           <input id="weight" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0" formControlName="weight"
-            aria-describedby="weight-help"
-            class="h-22 w-full min-w-0 rounded-btn bg-transparent text-center text-6xl font-medium tracking-tight placeholder:text-field sm:text-7xl">
+            #number (pointerdown)="onNumberPointerDown(number)" (click)="onNumberClick(number)" aria-describedby="weight-help"
+            class="field h-22 px-1 text-center text-5xl font-medium tracking-tight placeholder:text-field sm:text-7xl">
           <button type="button" [attr.aria-label]="'Increase by 0.1 ' + units" (click)="step(0.1)"
             class="flex size-14 shrink-0 items-center justify-center rounded-full bg-surface text-primary hover:bg-track">
             <app-icon name="plus" class="size-6" />

@@ -31,6 +31,7 @@ export class AddNewWeightLogComponent {
   protected readonly when = createWhenForm();
   protected readonly saving = signal(false);
   protected readonly failed = signal(false);
+  private selectOnClick = false;
 
   constructor() {
     // Start at the last reading once it has loaded, unless the user is already typing.
@@ -40,6 +41,18 @@ export class AddNewWeightLogComponent {
         this.weight.setValue(last.weight.toFixed(1));
       }
     });
+  }
+
+  /** A first tap selects the number, so typing replaces the last reading. Later taps place the cursor. */
+  protected onNumberPointerDown(input: HTMLInputElement): void {
+    this.selectOnClick = document.activeElement !== input;
+  }
+
+  protected onNumberClick(input: HTMLInputElement): void {
+    if (this.selectOnClick) {
+      input.select();
+    }
+    this.selectOnClick = false;
   }
 
   protected step(amount: number): void {

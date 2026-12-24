@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject, signal, viewChi
 import { FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AddReadingDialogComponent } from 'src/app/shared/add-reading/add-reading-dialog.component';
-import { SaveBarComponent } from 'src/app/shared/forms/save-bar.component';
 import { WhenFieldsComponent, createWhenForm } from 'src/app/shared/forms/when-fields.component';
 import { fromInputValues } from 'src/app/shared/reading-dates';
 import { BloodPressureStore } from '../blood-pressure.store';
@@ -18,7 +17,7 @@ const COMPLETE_NUMBER = /^(\d{3}|[3-9]\d)$/;
 
 @Component({
     selector: 'app-add-new-blood-pressure-log',
-    imports: [ReactiveFormsModule, AddReadingDialogComponent, WhenFieldsComponent, SaveBarComponent],
+    imports: [ReactiveFormsModule, AddReadingDialogComponent, WhenFieldsComponent],
     templateUrl: './add-new-blood-pressure-log.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush
 })

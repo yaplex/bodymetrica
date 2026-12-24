@@ -1,15 +1,28 @@
 <dialog #dialog aria-labelledby="add-reading-title" (cancel)="onCancel($event)"
-  class="m-0 h-dvh max-h-none w-full max-w-none bg-white text-ink backdrop:bg-ink/50
-         sm:m-auto sm:h-fit sm:max-h-[calc(100dvh-2rem)] sm:max-w-[480px] sm:rounded-[20px]">
-  <div class="flex min-h-full flex-col gap-5 p-5 pb-7 sm:p-7">
-    <header class="flex items-center justify-between">
-      <h2 id="add-reading-title" tabindex="-1" autofocus class="outline-none text-2xl font-medium tracking-tight">{{ heading() }}</h2>
+  [style.--visible-top]="visibleArea()?.top" [style.--visible-height]="visibleArea()?.height"
+  class="top-(--visible-top,0px) bottom-[calc(100%-var(--visible-top,0px)-var(--visible-height,100%))]
+         m-0 h-(--visible-height,100dvh) max-h-none w-full max-w-none scroll-pt-32 bg-white text-ink backdrop:bg-ink/50
+         sm:m-auto sm:h-fit sm:max-h-[calc(var(--visible-height,100dvh)-2rem)] sm:max-w-[480px] sm:rounded-[20px]">
+  <header class="sticky top-0 z-10 bg-white px-3 py-2 sm:px-5 sm:pt-4">
+    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
       <button type="button" aria-label="Close" (click)="closed.emit()"
-        class="-mr-2.5 flex size-11 items-center justify-center rounded-btn text-ink-body hover:bg-surface">
+        class="flex size-11 items-center justify-center rounded-btn text-ink-body hover:bg-surface">
         <app-icon name="close" class="size-6" />
       </button>
-    </header>
+      <h2 id="add-reading-title" tabindex="-1" autofocus class="text-center text-lg leading-6 font-medium outline-none">{{ heading() }}</h2>
+      <button type="submit" form="add-reading-form" class="btn-primary min-h-11 justify-self-end px-4" [disabled]="saving() || saveDisabled()">
+        {{ saving() ? 'Saving...' : 'Save' }}
+      </button>
+    </div>
+    @if (failed()) {
+      <p role="alert" class="mt-2 flex gap-2.5 rounded-btn bg-error-bg p-3.5 text-[15px] leading-[22px] text-error">
+        <app-icon name="alert" class="size-[22px]" />
+        Your reading was not saved. Check your connection and try again.
+      </p>
+    }
+  </header>
 
+  <div class="px-5 pt-3 pb-7 sm:px-7">
     <ng-content />
   </div>
 </dialog>

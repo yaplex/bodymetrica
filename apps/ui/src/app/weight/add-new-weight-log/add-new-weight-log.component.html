@@ -1,5 +1,5 @@
-<app-add-reading-dialog heading="Add weight" (closed)="close()">
-  <form class="flex flex-1 flex-col gap-5" novalidate [formGroup]="form" (ngSubmit)="save()">
+<app-add-reading-dialog heading="Add weight" [saving]="saving()" [failed]="failed()" [saveDisabled]="store.units() === null" (closed)="close()">
+  <form id="add-reading-form" class="flex flex-col gap-5" novalidate [formGroup]="form" (ngSubmit)="save()">
     @if (store.units(); as units) {
       <div class="flex flex-col gap-2 py-4">
         <label for="weight" class="text-center text-[15px] text-ink-body">Weight in {{ units }}</label>
@@ -29,6 +29,5 @@
     }
 
     <app-when-fields [form]="when" />
-    <app-save-bar label="Save weight" [saving]="saving()" [failed]="failed()" [disabled]="store.units() === null" />
   </form>
 </app-add-reading-dialog>

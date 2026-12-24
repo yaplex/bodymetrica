@@ -64,11 +64,46 @@ describe('AddNewWeightLogComponent', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
+  it('saves with the button in the header, which shows the saving state', () => {
+    const save = page.querySelector<HTMLButtonElement>('header [type=submit]')!;
+    expect(save.textContent!.trim()).toBe('Save');
+    save.click();
+    fixture.detectChanges();
+    http.expectOne({ method: 'POST', url });
+    expect(save.textContent!.trim()).toBe('Saving...');
+    expect(save.disabled).toBe(true);
+    expect(page.querySelectorAll('[type=submit]').length).toBe(1);
+  });
+
+  it('can be saved again after saving fails', () => {
+    const save = page.querySelector<HTMLButtonElement>('header [type=submit]')!;
+    save.click();
+    http.expectOne({ method: 'POST', url }).flush(null, { status: 500, statusText: 'Error' });
+    fixture.detectChanges();
+    expect(page.querySelector('header [role=alert]')).not.toBeNull();
+    save.click();
+    fixture.detectChanges();
+    http.expectOne({ method: 'POST', url });
+    expect(page.querySelector('[role=alert]')).toBeNull();
+  });
+
   it('does not send an invalid weight', () => {
     input().value = 'abc';
     input().dispatchEvent(new Event('input'));
     submit();
     http.expectNone({ method: 'POST', url });
     expect(page.textContent).toContain('Enter a weight above 0');
+  });
+});
+
+describe('AddNewWeightLogComponent before the units have loaded', () => {
+  it('has Save disabled', () => {
+    TestBed.configureTestingModule({
+      imports: [AddNewWeightLogComponent],
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), provideRouter([])]
+    });
+    const fixture = TestBed.createComponent(AddNewWeightLogComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('header [type=submit]').disabled).toBe(true);
   });
 });

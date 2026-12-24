@@ -84,6 +84,12 @@ describe('AddNewBloodPressureLogComponent', () => {
       .toEqual(expect.objectContaining({ systolic: 118, diastolic: 76, pulse: 64, note: 'after a walk' }));
   });
 
+  it('saves with the button in the header', () => {
+    type('1208070');
+    fixture.nativeElement.querySelector('header [type=submit]').click();
+    http.expectOne({ method: 'POST', url });
+  });
+
   it('rejects swapped numbers', () => {
     submit({ systolic: '76', diastolic: '118', pulse: '64' });
     http.expectNone(url);

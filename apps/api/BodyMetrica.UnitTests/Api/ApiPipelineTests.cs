@@ -151,6 +151,21 @@ public sealed class ApiPipelineTests : IDisposable
             Assert.Equal(HttpStatusCode.OK, (await Send(HttpMethod.Get, "/healthcheck")).StatusCode);
     }
 
+    [Theory]
+    [InlineData("/swagger/index.html")]
+    [InlineData("/swagger/v1/swagger.json")]
+    public async Task Swagger_IsAvailableOnlyInDevelopment(string path)
+    {
+        using var development = _factory.WithWebHostBuilder(host => host.UseEnvironment("Development"));
+        using var developmentClient = development.CreateClient();
+
+        var inProduction = await Send(HttpMethod.Get, path);
+        var inDevelopment = await developmentClient.GetAsync(path, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.NotFound, inProduction.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, inDevelopment.StatusCode);
+    }
+
     private async Task UseUpLimit(string ip, string? user = null)
     {
         var permitLimit = user != null ? AuthenticatedPermitLimit : AnonymousPermitLimit;

@@ -14,8 +14,11 @@ public static class WebAppConfiguration
             ResponseWriter = HealthCheck.WriteResponse
         }).DisableRateLimiting();
 
-        app.UseSwagger();
-        app.UseSwaggerUI();
+        if (app.Environment.IsDevelopment())
+        {
+            app.UseSwagger();
+            app.UseSwaggerUI();
+        }
 
         app.UseCors();
         app.UseHttpsRedirection();

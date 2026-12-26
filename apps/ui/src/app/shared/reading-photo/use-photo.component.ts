@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { IconComponent } from '../icon/icon.component';
 import { UnreadablePhotoError } from './photo-shrinker.service';
@@ -32,7 +32,6 @@ export class UsePhotoComponent {
   });
 
   private readonly service = inject(ReadingPhotoService);
-  private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('file');
   private request?: Subscription;
 
   constructor() {
@@ -44,8 +43,7 @@ export class UsePhotoComponent {
     this.reading.set(false);
   }
 
-  protected onFileChosen(): void {
-    const input = this.fileInput().nativeElement;
+  protected onFileChosen(input: HTMLInputElement): void {
     const file = input.files?.[0];
     input.value = ''; // so that choosing the same photo again is a change
     if (!file) {

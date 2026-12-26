@@ -33,32 +33,38 @@ describe('UsePhotoComponent', () => {
     page = fixture.nativeElement;
   }
 
-  const fileInput = () => page.querySelector<HTMLInputElement>('input[type=file]')!;
+  const camera = () => page.querySelector<HTMLInputElement>('input[capture=environment]')!;
+  const gallery = () => page.querySelector<HTMLInputElement>('input[type=file]:not([capture])')!;
   const click = (label: string) => {
     [...page.querySelectorAll('button')].find(button => button.textContent!.trim() === label)!.click();
     fixture.detectChanges();
   };
 
-  async function choosePhoto(): Promise<void> {
-    Object.defineProperty(fileInput(), 'files', { configurable: true, value: [new File(['large'], 'IMG_1.jpg')] });
-    fileInput().dispatchEvent(new Event('change'));
+  async function choosePhoto(input = gallery()): Promise<void> {
+    Object.defineProperty(input, 'files', { configurable: true, value: [new File(['large'], 'IMG_1.jpg')] });
+    input.dispatchEvent(new Event('change'));
     await Promise.resolve();
     await Promise.resolve();
     fixture.detectChanges();
   }
 
-  it('opens the picker right away, and says next to the button what happens with the photo', () => {
+  it.each([
+    ['Take photo', camera, gallery],
+    ['Choose photo', gallery, camera],
+  ])('%s opens the right input right away, and the page says what happens with the photo', (label, wanted, other) => {
     create();
-    const picker = vi.spyOn(fileInput(), 'click').mockImplementation(() => undefined);
+    const picker = vi.spyOn(wanted(), 'click').mockImplementation(() => undefined);
+    const otherPicker = vi.spyOn(other(), 'click').mockImplementation(() => undefined);
     expect(page.textContent).toContain('AI service');
     expect(page.textContent).toContain('We keep photos');
-    click('Use photo');
+    click(label);
     expect(picker).toHaveBeenCalledTimes(1);
+    expect(otherPicker).not.toHaveBeenCalled();
   });
 
-  it('sends the smaller photo and returns the numbers', async () => {
+  it.each([['camera', camera], ['gallery', gallery]])('sends the smaller photo from the %s and returns the numbers', async (_, input) => {
     create();
-    await choosePhoto();
+    await choosePhoto(input());
     expect(page.textContent).toContain('Reading your photo');
     const request = http.expectOne({ method: 'POST', url });
     const body = request.request.body as FormData;
@@ -95,7 +101,7 @@ describe('UsePhotoComponent', () => {
     http.expectOne(url).flush(body, { status, statusText: 'Error' });
     fixture.detectChanges();
     expect(page.querySelector('[role=alert]')!.textContent).toContain(message);
-    expect(page.querySelector('button')!.textContent).toContain('Use another photo');
+    expect(page.textContent).toContain('Choose photo');
     expect(results).toEqual([]);
   });
 
@@ -115,6 +121,6 @@ describe('UsePhotoComponent', () => {
     const request = http.expectOne(url);
     click('Cancel');
     expect(request.cancelled).toBe(true);
-    expect(page.textContent).toContain('Use photo');
+    expect(page.textContent).toContain('Choose photo');
   });
 });

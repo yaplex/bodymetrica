@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-export type IconName = 'home' | 'scale' | 'heart' | 'settings' | 'plus' | 'minus' | 'close' | 'sign-out' | 'alert' | 'camera';
+export type IconName = 'home' | 'scale' | 'heart' | 'settings' | 'plus' | 'minus' | 'close' | 'sign-out' | 'alert' | 'camera' | 'image';
 
 /** Decorative stroke icon. It takes the color of the surrounding text; size it with a class (`size-6`). */
 @Component({
@@ -19,6 +19,7 @@ export type IconName = 'home' | 'scale' | 'heart' | 'settings' | 'plus' | 'minus
           @case ('close') { <path d="M6 6l12 12M18 6 6 18" /> }
           @case ('sign-out') { <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /> }
           @case ('camera') { <path d="M4 7h3.5L9 4.5h6L16.5 7H20a1 1 0 0 1 1 1v10.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" /><circle cx="12" cy="13" r="3.5" /> }
+          @case ('image') { <rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="m4 18 5-5 3.5 3.5L16 13l5 5" /> }
           @case ('alert') { <circle cx="12" cy="12" r="9" /><path d="M12 8v4.5M12 16h.01" /> }
         }
       </svg>`,

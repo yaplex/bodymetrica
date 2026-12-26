@@ -1,4 +1,6 @@
-<input #file type="file" accept="image/*" hidden (change)="onFileChosen()">
+<!-- Since Android 14, Chrome opens a photo picker without a camera for image inputs. `capture` opens the camera itself. -->
+<input #camera type="file" accept="image/*" capture="environment" hidden (change)="onFileChosen(camera)">
+<input #gallery type="file" accept="image/*" hidden (change)="onFileChosen(gallery)">
 
 @if (reading()) {
   <div class="flex min-h-12 items-center justify-between gap-3 rounded-btn bg-surface pl-4">
@@ -6,11 +8,19 @@
     <button type="button" class="min-h-12 rounded-btn px-4 font-medium text-primary hover:bg-track" (click)="cancel()">Cancel</button>
   </div>
 } @else {
-  <button type="button" (click)="file.click()" aria-describedby="photo-privacy"
-    class="flex min-h-12 w-full items-center justify-center gap-2 rounded-btn bg-surface px-5 font-medium text-primary hover:bg-track">
-    <app-icon name="camera" class="size-6" />
-    {{ error() || resultMessage() ? 'Use another photo' : 'Use photo' }}
-  </button>
+  <div class="flex gap-2">
+    <!-- Only on touch screens: computers ignore `capture`, so there it would open the same file window. -->
+    <button type="button" (click)="camera.click()" aria-describedby="photo-privacy"
+      class="hidden min-h-12 flex-1 items-center justify-center gap-2 rounded-btn bg-surface px-3 font-medium text-primary hover:bg-track pointer-coarse:flex">
+      <app-icon name="camera" class="size-6" />
+      Take photo
+    </button>
+    <button type="button" (click)="gallery.click()" aria-describedby="photo-privacy"
+      class="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-btn bg-surface px-3 font-medium text-primary hover:bg-track">
+      <app-icon name="image" class="size-6" />
+      Choose photo
+    </button>
+  </div>
   <p id="photo-privacy" class="mt-1.5 text-center text-sm text-ink-muted">Read by an AI service. We keep photos, without your name, to improve results.</p>
 }
 

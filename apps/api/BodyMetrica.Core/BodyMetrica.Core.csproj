@@ -8,6 +8,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="Azure.Data.Tables" Version="12.13.0" />
+		<PackageReference Include="Azure.Storage.Blobs" Version="12.30.2" />
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
 		<PackageReference Include="Autofac.Extensions.DependencyInjection" Version="11.0.3" />
 		<PackageReference Include="Azure.Identity" Version="1.21.0" />
@@ -21,6 +22,8 @@
 		<PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
 
+		<PackageReference Include="SkiaSharp" Version="4.159.0" />
+		<PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
 		<PackageReference Include="FluentResults" Version="4.0.0" />
 		<PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
 

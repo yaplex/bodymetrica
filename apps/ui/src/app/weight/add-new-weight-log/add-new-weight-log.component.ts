@@ -6,6 +6,9 @@ import { ListStatusComponent } from 'src/app/shared/feedback/list-status.compone
 import { WhenFieldsComponent, createWhenForm } from 'src/app/shared/forms/when-fields.component';
 import { IconComponent } from 'src/app/shared/icon/icon.component';
 import { fromInputValues } from 'src/app/shared/reading-dates';
+import { PhotoReading } from 'src/app/shared/reading-photo/reading-photo.service';
+import { UsePhotoComponent } from 'src/app/shared/reading-photo/use-photo.component';
+import { WeightConvertor, WeightUnits } from '../weight-convertor.model';
 import { WeightStore } from '../weight.store';
 
 /** Accepts a decimal point or a decimal comma. */
@@ -15,7 +18,7 @@ function parseWeight(text: string): number {
 
 @Component({
     selector: 'app-add-new-weight-log',
-    imports: [ReactiveFormsModule, AddReadingDialogComponent, IconComponent, ListStatusComponent, WhenFieldsComponent],
+    imports: [ReactiveFormsModule, AddReadingDialogComponent, IconComponent, ListStatusComponent, UsePhotoComponent, WhenFieldsComponent],
     templateUrl: './add-new-weight-log.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -31,6 +34,8 @@ export class AddNewWeightLogComponent {
   protected readonly when = createWhenForm();
   protected readonly saving = signal(false);
   protected readonly failed = signal(false);
+  /** The weight in the photo when its unit is not the user's, and the value it was converted to. */
+  protected readonly converted = signal<{ weight: number; unit: WeightUnits; value: string } | null>(null);
   private selectOnClick = false;
 
   constructor() {
@@ -59,6 +64,26 @@ export class AddNewWeightLogComponent {
     const next = (parseWeight(this.weight.value) || 0) + amount;
     this.weight.setValue(Math.max(next, 0).toFixed(1));
     this.weight.markAsDirty();
+  }
+
+  /** Without a number the field becomes empty: the last reading must not look like the one in the photo. */
+  protected fillIn({ weight, weightUnit }: PhotoReading): void {
+    const units = this.store.units();
+    if (units === null) {
+      return;
+    }
+
+    let value = '';
+    if (weight !== null) {
+      const inUserUnits = weightUnit === null || weightUnit === units
+        ? weight
+        : WeightConvertor.fromKg(WeightConvertor.toKg(weight, weightUnit), units);
+      value = inUserUnits.toFixed(1);
+    }
+    this.weight.setValue(value);
+    this.weight.markAsDirty();
+    this.converted.set(weight !== null && weightUnit !== null && weightUnit !== units
+      ? { weight, unit: weightUnit, value } : null);
   }
 
   protected close(): void {

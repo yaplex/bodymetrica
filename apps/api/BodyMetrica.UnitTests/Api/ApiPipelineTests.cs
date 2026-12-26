@@ -31,6 +31,7 @@ public sealed class ApiPipelineTests : IDisposable
         {
             host.UseEnvironment("Production");
             host.UseSetting("ConnectionStrings:BodyMetricaStorage", "UseDevelopmentStorage=true");
+            host.UseSetting("ReadingPhoto:Providers:DigitalOcean:ApiKey", "");
             host.UseSetting("RateLimiting:AuthenticatedPermitLimit", AuthenticatedPermitLimit.ToString());
             host.UseSetting("RateLimiting:AnonymousPermitLimit", AnonymousPermitLimit.ToString());
             host.UseSetting("RateLimiting:WindowSeconds", "3600");
@@ -53,12 +54,13 @@ public sealed class ApiPipelineTests : IDisposable
     }
 
     [Theory]
-    [InlineData("/WeightLog")]
-    [InlineData("/BloodPressureLog")]
-    [InlineData("/UserProfile")]
-    public async Task ProtectedEndpoint_WithoutToken_Returns401(string path)
+    [InlineData("GET", "/WeightLog")]
+    [InlineData("GET", "/BloodPressureLog")]
+    [InlineData("GET", "/UserProfile")]
+    [InlineData("POST", "/ReadingPhoto")]
+    public async Task ProtectedEndpoint_WithoutToken_Returns401(string method, string path)
     {
-        Assert.Equal(HttpStatusCode.Unauthorized, (await Send(HttpMethod.Get, path)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Send(new HttpMethod(method), path)).StatusCode);
     }
 
     [Fact]
@@ -166,6 +168,31 @@ public sealed class ApiPipelineTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, inDevelopment.StatusCode);
     }
 
+    [Theory]
+    [InlineData("Weight", "a jpeg", HttpStatusCode.ServiceUnavailable)] // no AI key is set in the tests
+    [InlineData("Weight", null, HttpStatusCode.BadRequest)]
+    [InlineData("Height", "a jpeg", HttpStatusCode.BadRequest)]
+    [InlineData(null, "a jpeg", HttpStatusCode.BadRequest)]
+    [InlineData("Weight", "text", HttpStatusCode.BadRequest)]
+    [InlineData("Weight", "too large", HttpStatusCode.RequestEntityTooLarge)]
+    public async Task ReadingPhoto_ChecksTheForm(string? type, string? photo, HttpStatusCode expected)
+    {
+        var form = new MultipartFormDataContent();
+        if (type != null)
+            form.Add(new StringContent(type), "type");
+        if (photo != null)
+            form.Add(new ByteArrayContent(photo switch
+            {
+                "a jpeg" => [0xFF, 0xD8, 0xFF, .. new byte[200_000]],
+                "too large" => [0xFF, 0xD8, 0xFF, .. new byte[5 * 1024 * 1024]],
+                _ => "text"u8.ToArray()
+            }), "photo", "photo.jpg");
+
+        var response = await Send(HttpMethod.Post, "/ReadingPhoto", user: "a", content: form);
+
+        Assert.Equal(expected, response.StatusCode);
+    }
+
     private async Task UseUpLimit(string ip, string? user = null)
     {
         var permitLimit = user != null ? AuthenticatedPermitLimit : AnonymousPermitLimit;
@@ -175,7 +202,7 @@ public sealed class ApiPipelineTests : IDisposable
     }
 
     private Task<HttpResponseMessage> Send(HttpMethod method, string path, string ip = "203.0.113.1",
-        string? user = null, string? body = null, string? token = null)
+        string? user = null, string? body = null, string? token = null, HttpContent? content = null)
     {
         var request = new HttpRequestMessage(method, path);
         request.Headers.Add("Origin", AppOrigin);
@@ -187,6 +214,8 @@ public sealed class ApiPipelineTests : IDisposable
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         if (body != null)
             request.Content = new StringContent(body, Encoding.UTF8, "application/json");
+        if (content != null)
+            request.Content = content;
 
         return _client.SendAsync(request, TestContext.Current.CancellationToken);
     }

@@ -8,15 +8,15 @@
     <button type="button" class="min-h-12 rounded-btn px-4 font-medium text-primary hover:bg-track" (click)="cancel()">Cancel</button>
   </div>
 } @else {
-  <div class="flex gap-2">
+  <div class="flex flex-wrap gap-2">
     <!-- Only on touch screens: computers ignore `capture`, so there it would open the same file window. -->
     <button type="button" (click)="camera.click()" aria-describedby="photo-privacy"
-      class="hidden min-h-12 flex-1 items-center justify-center gap-2 rounded-btn bg-surface px-3 font-medium text-primary hover:bg-track pointer-coarse:flex">
+      class="hidden min-h-12 min-w-fit flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-btn bg-surface px-2 font-medium text-primary hover:bg-track pointer-coarse:flex">
       <app-icon name="camera" class="size-6" />
       Take photo
     </button>
     <button type="button" (click)="gallery.click()" aria-describedby="photo-privacy"
-      class="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-btn bg-surface px-3 font-medium text-primary hover:bg-track">
+      class="flex min-h-12 min-w-fit flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-btn bg-surface px-2 font-medium text-primary hover:bg-track">
       <app-icon name="image" class="size-6" />
       Choose photo
     </button>

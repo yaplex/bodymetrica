@@ -10,18 +10,17 @@
 } @else {
   <div class="flex flex-wrap gap-2">
     <!-- Only on touch screens: computers ignore `capture`, so there it would open the same file window. -->
-    <button type="button" (click)="camera.click()" aria-describedby="photo-privacy"
+    <button type="button" (click)="camera.click()"
       class="hidden min-h-12 min-w-fit flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-btn bg-surface px-2 font-medium text-primary hover:bg-track pointer-coarse:flex">
       <app-icon name="camera" class="size-6" />
       Take photo
     </button>
-    <button type="button" (click)="gallery.click()" aria-describedby="photo-privacy"
+    <button type="button" (click)="gallery.click()"
       class="flex min-h-12 min-w-fit flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-btn bg-surface px-2 font-medium text-primary hover:bg-track">
       <app-icon name="image" class="size-6" />
       Choose photo
     </button>
   </div>
-  <p id="photo-privacy" class="mt-1.5 text-center text-sm text-ink-muted">Read by an AI service. We keep photos, without your name, to improve results.</p>
 }
 
 <p role="status" class="text-[15px] leading-[22px] text-ink-body not-empty:mt-2">{{ reading() ? '' : resultMessage() }}</p>

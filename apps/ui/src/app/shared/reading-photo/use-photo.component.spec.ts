@@ -51,12 +51,10 @@ describe('UsePhotoComponent', () => {
   it.each([
     ['Take photo', camera, gallery],
     ['Choose photo', gallery, camera],
-  ])('%s opens the right input right away, and the page says what happens with the photo', (label, wanted, other) => {
+  ])('%s opens the right input right away', (label, wanted, other) => {
     create();
     const picker = vi.spyOn(wanted(), 'click').mockImplementation(() => undefined);
     const otherPicker = vi.spyOn(other(), 'click').mockImplementation(() => undefined);
-    expect(page.textContent).toContain('AI service');
-    expect(page.textContent).toContain('We keep photos');
     click(label);
     expect(picker).toHaveBeenCalledTimes(1);
     expect(otherPicker).not.toHaveBeenCalled();

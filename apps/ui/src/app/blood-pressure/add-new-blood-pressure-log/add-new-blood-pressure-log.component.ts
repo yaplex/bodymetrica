@@ -4,6 +4,8 @@ import { Router } from '@angular/router';
 import { AddReadingDialogComponent } from 'src/app/shared/add-reading/add-reading-dialog.component';
 import { WhenFieldsComponent, createWhenForm } from 'src/app/shared/forms/when-fields.component';
 import { fromInputValues } from 'src/app/shared/reading-dates';
+import { PhotoReading } from 'src/app/shared/reading-photo/reading-photo.service';
+import { UsePhotoComponent } from 'src/app/shared/reading-photo/use-photo.component';
 import { BloodPressureStore } from '../blood-pressure.store';
 
 const wholeNumber: ValidatorFn = control => /^[1-9]\d{0,2}$/.test(control.value.trim()) ? null : { wholeNumber: true };
@@ -17,7 +19,7 @@ const COMPLETE_NUMBER = /^(\d{3}|[3-9]\d)$/;
 
 @Component({
     selector: 'app-add-new-blood-pressure-log',
-    imports: [ReactiveFormsModule, AddReadingDialogComponent, WhenFieldsComponent],
+    imports: [ReactiveFormsModule, AddReadingDialogComponent, UsePhotoComponent, WhenFieldsComponent],
     templateUrl: './add-new-blood-pressure-log.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -66,6 +68,13 @@ export class AddNewBloodPressureLogComponent {
       event.preventDefault();
       this.inputs()[index - 1].nativeElement.focus();
     }
+  }
+
+  /** Numbers that could not be read become empty, so that nothing typed before looks like part of the photo. */
+  protected fillIn({ systolic, diastolic, pulse }: PhotoReading): void {
+    this.form.patchValue({
+      systolic: systolic?.toString() ?? '', diastolic: diastolic?.toString() ?? '', pulse: pulse?.toString() ?? ''
+    });
   }
 
   protected close(): void {

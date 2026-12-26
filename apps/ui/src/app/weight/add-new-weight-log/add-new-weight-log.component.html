@@ -1,6 +1,8 @@
 <app-add-reading-dialog heading="Add weight" [saving]="saving()" [failed]="failed()" [saveDisabled]="store.units() === null" (closed)="close()">
   <form id="add-reading-form" class="flex flex-col gap-5" novalidate [formGroup]="form" (ngSubmit)="save()">
     @if (store.units(); as units) {
+      <app-use-photo type="Weight" (read)="fillIn($event)" />
+
       <div class="flex flex-col gap-2 py-4">
         <label for="weight" class="text-center text-[15px] text-ink-body">Weight in {{ units }}</label>
         <div class="flex items-center gap-2">
@@ -19,6 +21,10 @@
         <p id="weight-help" aria-live="polite" class="min-h-[22px] text-center text-[15px] leading-[22px]">
           @if (weight.invalid && (weight.touched || weight.dirty)) {
             <span class="text-error">Enter a weight above 0.</span>
+          } @else if (converted(); as photo) {
+            @if (photo.value === weight.value) {
+              <span class="text-ink-muted">{{ photo.weight }} {{ photo.unit }} in your photo</span>
+            }
           } @else if (weight.pristine && weight.value) {
             <span class="text-ink-muted">Starts at your last reading</span>
           }

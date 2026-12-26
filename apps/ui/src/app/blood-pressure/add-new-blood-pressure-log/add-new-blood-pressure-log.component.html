@@ -1,5 +1,7 @@
 <app-add-reading-dialog heading="Add blood pressure" [saving]="saving()" [failed]="failed()" (closed)="close()">
   <form id="add-reading-form" class="flex flex-col gap-5" novalidate [formGroup]="form" (ngSubmit)="save()">
+    <app-use-photo type="BloodPressure" (read)="fillIn($event)" />
+
     <div>
       <div class="flex gap-3">
         @for (field of fields; track field.name) {

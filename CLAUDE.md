@@ -64,7 +64,7 @@ BodyMetrica.UnitTests/  # xUnit + Moq tests
 
 Controllers use `[Route("[controller]")]` — **no `/api/` prefix**. The Container App serves the API directly at `https://api.bodymetrica.com` (custom domain with a managed certificate); there is no gateway in front of it.
 
-- App routes: `/WeightLog`, `/BloodPressureLog`, `/UserProfile` — public URLs: `https://api.bodymetrica.com/WeightLog` etc.
+- App routes: `/WeightLog`, `/BloodPressureLog`, `/UserProfile`, `/ReadingPhoto` — public URLs: `https://api.bodymetrica.com/WeightLog` etc.
 - `GET /healthcheck` is anonymous; every other endpoint requires an Auth0 JWT.
 - Rate limiting is in the app (`Bootstrap/RateLimiting.cs`, settings in `RateLimiting`): a fixed 60-second window, 100 requests per Auth0 user (`AuthenticatedPermitLimit`), or 20 per client IP without a valid token (`AnonymousPermitLimit`); over the limit returns 429 with `Retry-After`. Counters are in memory, so each replica counts separately. `/healthcheck` is exempt.
 - CORS is handled by the app: allowed origins are in `Cors:AllowedOrigins` (`https://app.bodymetrica.com` in `appsettings.json`, the local UI in `appsettings.Development.json`). A new origin must be added there.
@@ -77,6 +77,17 @@ Frontend config (`config` export):
 - Prod: `apps/ui/src/environments/environment.prod.ts` (swapped in by the `production` build configuration) — `apiUri` `https://api.bodymetrica.com`; `appVersion` is the literal token `__APP_VERSION__`, replaced by the deploy workflow with `yyyy.MM.dd-<sha7>` (the workflow fails if the token is missing — don't remove or rename it).
 
 Table Storage is configured with `ConnectionStrings:BodyMetricaStorage` (local dev, via .NET User Secrets) or `TableStorage:ServiceUri` + `DefaultAzureCredential` (managed identity in Azure; in Development the managed-identity probe is skipped, so the VS / `az login` session is used). Never put secrets in `appsettings*.json`.
+
+### Reading photos (AI)
+
+`POST /ReadingPhoto` sends a photo of a monitor or scale to an AI service and returns the numbers; it never saves them as a reading. Never log the photo, the AI's answer or the numbers.
+
+- Photos are kept with the AI's answers, to check and improve accuracy: container `reading-photos` in the account set by `ReadingPhoto:BlobServiceUri` (`BlobPhotoArchive`; not kept when empty). They don't say which user sent them. The line under the button in `use-photo.component` tells users this: keep the two in step.
+- Each photo takes four AI calls (`PhotoReader.cs`): read the whole photo, find the display, then read it twice zoomed in. Only numbers that two of the three reads agree on are returned, because every model tested sometimes drops a digit.
+- Settings are in `ReadingPhoto` (`appsettings.json`). `ReadingPhoto:Provider` selects the entry in `ReadingPhoto:Providers` to use: `DigitalOcean` (default) or `OpenRouter`. Both use the same OpenAI-compatible request, so another provider needs only a new entry.
+- Switch for one local run: `dotnet run --project BodyMetrica.Api -- --ReadingPhoto:Provider=OpenRouter`. In Azure: the `ReadingPhoto__Provider` environment variable.
+- API keys: `ReadingPhoto:Providers:<name>:ApiKey`, from .NET User Secrets locally and a Container App secret in Azure. Without a key the endpoint returns 503, and the rest of the app works as usual.
+- `DailyLimitPerUser` photos per user per UTC day, counted in the `Users` table (RowKey `photo-usage`). Over the limit returns 429 with the title `DailyPhotoLimit`, which the UI uses to tell it from the general rate limit.
 
 ### Deployment
 

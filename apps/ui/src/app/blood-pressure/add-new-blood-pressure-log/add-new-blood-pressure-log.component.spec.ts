@@ -1,8 +1,10 @@
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { config } from 'src/environments/environment';
+import { UsePhotoComponent } from 'src/app/shared/reading-photo/use-photo.component';
 import { AddNewBloodPressureLogComponent } from './add-new-blood-pressure-log.component';
 
 describe('AddNewBloodPressureLogComponent', () => {
@@ -88,6 +90,15 @@ describe('AddNewBloodPressureLogComponent', () => {
     type('1208070');
     fixture.nativeElement.querySelector('header [type=submit]').click();
     http.expectOne({ method: 'POST', url });
+  });
+
+  it('fills in the numbers from a photo without saving, and empties those that could not be read', () => {
+    type('1108070');
+    fixture.debugElement.query(By.directive(UsePhotoComponent)).componentInstance.read
+      .emit({ systolic: 125, diastolic: 82, pulse: null, weight: null, weightUnit: null });
+    fixture.detectChanges();
+    expect(values()).toEqual(['125', '82', '']);
+    http.expectNone(url);
   });
 
   it('rejects swapped numbers', () => {

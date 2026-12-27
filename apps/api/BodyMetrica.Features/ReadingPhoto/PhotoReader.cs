@@ -177,8 +177,10 @@ public class ChatCompletionsPhotoReader(HttpClient http, IOptions<ReadingPhotoOp
 
     private static DisplayBox? ParseBox(JsonElement root)
     {
+        // Some models call the second corner x2 or y2, whatever the prompt asks for.
         if (Number(root, "x0") is not { } x0 || Number(root, "y0") is not { } y0
-            || Number(root, "x1") is not { } x1 || Number(root, "y1") is not { } y1)
+            || (Number(root, "x1") ?? Number(root, "x2")) is not { } x1
+            || (Number(root, "y1") ?? Number(root, "y2")) is not { } y1)
             return null;
 
         // Some models answer on a scale of 0 to 1000, whatever the prompt asks for.

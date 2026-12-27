@@ -174,6 +174,18 @@ public class ReadPhotoTests
         Assert.Contains((64, 48), _ai.Calls.Select(x => x.ImageSize));
     }
 
+    [Theory]
+    [InlineData("""{"x0": 500, "y0": 500, "x1": 600, "y2": 600}""")]
+    [InlineData("""{"x0": 500, "y0": 500, "x2": 600, "y2": 600}""")]
+    public async Task DisplayWithOtherCornerNames_IsUnderstood(string box)
+    {
+        _ai.DisplayBox = box;
+
+        await ReadSuccessfully(ReadingPhotoType.Weight);
+
+        Assert.Contains((64, 48), _ai.Calls.Select(x => x.ImageSize));
+    }
+
     [Fact]
     public async Task TooManyPixels_AreNotSentToTheAiService()
     {

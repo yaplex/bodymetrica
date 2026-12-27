@@ -76,7 +76,7 @@ Frontend config (`config` export):
 - Dev: `apps/ui/src/environments/environment.ts` — `apiUri` `https://localhost:7055`, `appVersion` `dev`
 - Prod: `apps/ui/src/environments/environment.prod.ts` (swapped in by the `production` build configuration) — `apiUri` `https://api.bodymetrica.com`; `appVersion` is the literal token `__APP_VERSION__`, replaced by the deploy workflow with `yyyy.MM.dd-<sha7>` (the workflow fails if the token is missing — don't remove or rename it).
 
-Table Storage is configured with `ConnectionStrings:BodyMetricaStorage` (local dev, via .NET User Secrets) or `TableStorage:ServiceUri` + `DefaultAzureCredential` (managed identity in Azure; in Development the managed-identity probe is skipped, so the VS / `az login` session is used). Never put secrets in `appsettings*.json`.
+Table Storage is configured with `ConnectionStrings:BodyMetricaStorage` (local dev, via .NET User Secrets) or `TableStorage:ServiceUri` + `DefaultAzureCredential` (managed identity in Azure; in Development the managed-identity probe is skipped, so the VS / `az login` session is used). The storage addresses (`TableStorage:ServiceUri`, `ReadingPhoto:BlobServiceUri`) are in `appsettings.json`, because they are not secrets. They point to the live storage account, so a local run without its own connection string uses live data. Never put secrets in `appsettings*.json`.
 
 ### Reading photos (AI)
 

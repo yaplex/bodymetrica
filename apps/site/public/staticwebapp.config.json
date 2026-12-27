@@ -1,7 +1,11 @@
 {
     "trailingSlash": "auto",
     "globalHeaders": {
-        "X-Frame-Options": "SAMEORIGIN"
+        "Content-Security-Policy": "frame-ancestors 'self'",
+        "X-Frame-Options": "SAMEORIGIN",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "same-origin",
+        "Permissions-Policy": "camera=(), geolocation=(), microphone=()"
     },
     "mimeTypes": {
         ".webmanifest": "application/manifest+json"

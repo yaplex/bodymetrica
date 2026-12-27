@@ -40,11 +40,26 @@ public class ReadPhotoCommandHandler(
             if (!await usage.TryUseAsync(auth0.GetLoggedInUserId(), today, options.Value.DailyLimitPerUser, cancellationToken))
                 return Result.Fail(new DailyPhotoLimitError());
 
-            var (reading, answers) = await reader.ReadAsync(request.Type, request.Photo, mediaType, cancellationToken);
-            var result = PlausibleReading.Filter(request.Type, reading);
-            await Archive(new ArchivedPhoto(now, request.Type, request.Photo, mediaType,
-                options.Value.Provider, provider.Model, answers, result));
-            return result;
+            var photo = new ArchivedPhoto(now, request.Type, request.Photo, mediaType,
+                options.Value.Provider, provider.Model, Answers: [], Result: null);
+            try
+            {
+                var (reading, answers) = await reader.ReadAsync(request.Type, request.Photo, mediaType, cancellationToken);
+                var result = PlausibleReading.Filter(request.Type, reading);
+                photo = photo with { Answers = answers, Result = result };
+                return result;
+            }
+            catch (Exception ex)
+            {
+                photo = photo with { Error = $"{ex.GetType().Name}: {ex.Message}" };
+                throw;
+            }
+            finally
+            {
+                // A user who closed the page didn't get a failed read.
+                if (photo.Result != null || !cancellationToken.IsCancellationRequested)
+                    await Archive(photo);
+            }
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {

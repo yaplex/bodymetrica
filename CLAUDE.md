@@ -82,7 +82,7 @@ Table Storage is configured with `ConnectionStrings:BodyMetricaStorage` (local d
 
 `POST /ReadingPhoto` sends a photo of a monitor or scale to an AI service and returns the numbers; it never saves them as a reading. Never log the photo, the AI's answer or the numbers.
 
-- Photos are kept with the AI's answers, to check and improve accuracy: container `reading-photos` in the account set by `ReadingPhoto:BlobServiceUri` (`BlobPhotoArchive`; not kept when empty). They don't say which user sent them.
+- Photos are kept with the AI's answers, to check and improve accuracy: container `reading-photos` in the account set by `ReadingPhoto:BlobServiceUri` (`BlobPhotoArchive`; not kept when empty). They don't say which user sent them. The path starts with the status (`recognized/`, `partial/`, `unrecognized/` or `failed/`), so photos to check by hand are easy to find; `recognized` doesn't mean that the numbers are right.
 - Each photo takes four AI calls (`PhotoReader.cs`): read the whole photo, find the display, then read it twice zoomed in. Only numbers that two of the three reads agree on are returned, because every model tested sometimes drops a digit.
 - Settings are in `ReadingPhoto` (`appsettings.json`). `ReadingPhoto:Provider` selects the entry in `ReadingPhoto:Providers` to use: `DigitalOcean` (default) or `OpenRouter`. Both use the same OpenAI-compatible request, so another provider needs only a new entry.
 - Switch for one local run: `dotnet run --project BodyMetrica.Api -- --ReadingPhoto:Provider=OpenRouter`. In Azure: the `ReadingPhoto__Provider` environment variable.

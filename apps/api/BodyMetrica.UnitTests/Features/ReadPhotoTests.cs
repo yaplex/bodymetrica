@@ -207,6 +207,19 @@ public class ReadPhotoTests
         var logged = string.Concat(_logger.Invocations.SelectMany(x => x.Arguments));
         Assert.Contains("Failed to read", logged);
         Assert.DoesNotContain("secret", logged);
+        _archive.Verify(x => x.SaveAsync(It.Is<ArchivedPhoto>(p =>
+            p.Status == PhotoStatus.Failed && p.Photo == Jpeg && p.Result == null
+            && !string.IsNullOrEmpty(p.Error) && !p.Error.Contains("secret")), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task FailedCall_WithAFailedArchive_IsStillUnavailable()
+    {
+        _ai.Status = HttpStatusCode.InternalServerError;
+        _archive.Setup(x => x.SaveAsync(It.IsAny<ArchivedPhoto>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("storage is down"));
+
+        Assert.IsType<PhotoReaderUnavailableError>(await ReadUnsuccessfully(Jpeg));
     }
 
     [Fact]
